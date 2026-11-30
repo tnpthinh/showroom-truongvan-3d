@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Showroom VLXD & TBVS Trường Vân - Phim Trường 3D Siêu Chân Thực</title>
+  <style>
+    :root {
+      --bg-glass: rgba(13, 19, 33, 0.82);
+      --bg-glass-card: rgba(18, 26, 44, 0.9);
+      --border-glass: rgba(226, 180, 80, 0.35);
+      --accent-gold: #f59e0b;
+      --accent-gold-light: #fbbf24;
+      --accent-red: #ef4444;
+      --accent-cyan: #06b6d4;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #070a10;
+      color: var(--text-main);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #webgl-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+
+    /* Photographic Lens Vignette Overlay */
+    #vignette-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at center, transparent 55%, rgba(4, 7, 13, 0.42) 82%, rgba(2, 4, 8, 0.75) 100%);
+    }
+
+    /* Top Navigation Header */
+    #top-nav {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .brand-box {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+      pointer-events: auto;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #b45309, #d97706, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+    }
+
+    .brand-info h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(to right, #ffffff, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-info p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .btn-action {
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text-main);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+
+    .btn-action:hover {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: var(--accent-gold);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-action.active {
+      background: linear-gradient(135deg, #b45309, #f59e0b);
+      border-color: #fbbf24;
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.5);
+    }
+
+    /* Floating Detailed Info Panel */
+    #info-panel {
+      position: absolute;
+      top: 90px;
+      right: 24px;
+      width: 370px;
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+      background: var(--bg-glass-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 22px;
+      z-index: 10;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+      display: none;
+    }
+
+    #info-panel.visible {
+      display: block;
+      animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(40px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .info-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .info-badge {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--accent-gold-light);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .info-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.35;
+    }
+
+    .btn-close-info {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+    .btn-close-info:hover { color: #fff; }
+
+    .info-row {
+      margin-bottom: 12px;
+    }
+    .info-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+    .info-val {
+      font-size: 13px;
+      color: #f1f5f9;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+    .info-price {
+      font-size: 20px;
+      font-weight: 800;
+      color: #4ade80;
+      margin-top: 4px;
+    }
+
+    /* Bottom Control Bar */
+    #bottom-bar {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glass);
+      padding: 10px 18px;
+      border-radius: 18px;
+      z-index: 10;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.6);
+    }
+
+    .tool-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #e2e8f0;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+
+    .tool-btn:hover {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--accent-gold);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .tool-btn.active {
+      background: linear-gradient(135deg, #b45309, #f59e0b);
+      border-color: #fcd34d;
+      color: #fff;
+    }
+
+    /* Cinematic Camera Tour UI */
+    #tour-hud {
+      position: absolute;
+      top: 90px;
+      left: 24px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 14px 20px;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+    #tour-hud.active { display: flex; }
+    .tour-stop-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-gold-light);
+    }
+    .tour-controls {
+      display: flex;
+      gap: 8px;
+    }
+    .tour-ctrl-btn {
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tour-ctrl-btn:hover { background: var(--accent-gold); }
+
+    /* Modals (CAD, BOQ, Photo Compare) */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(5, 8, 15, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: #0f172a;
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 1100px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.8);
+      animation: modalZoom 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalZoom {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #131d35;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 26px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-close:hover { color: #fff; }
+
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* CAD Canvas Box */
+    .cad-view-box {
+      width: 100%;
+      background: #050811;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #cad-canvas {
+      width: 100%;
+      max-height: 580px;
+      object-fit: contain;
+    }
+
+    /* BOQ Table */
+    .boq-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .boq-table th {
+      background: #1e293b;
+      color: #38bdf8;
+      text-align: left;
+      padding: 12px 14px;
+      font-weight: 600;
+      border-bottom: 2px solid rgba(255,255,255,0.1);
+    }
+    .boq-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: #cbd5e1;
+    }
+    .boq-table tr:hover td { background: rgba(255,255,255,0.03); }
+    .boq-total-row td {
+      font-weight: 700;
+      font-size: 15px;
+      color: #4ade80;
+      background: rgba(74, 222, 128, 0.1);
+      border-top: 2px solid #4ade80;
+    }
+
+    /* Photo Grid Modal */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .photo-item {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+      background: #0a0e17;
+      transition: transform 0.2s;
+    }
+    .photo-item:hover { transform: scale(1.02); border-color: var(--accent-gold); }
+    .photo-item img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-item p {
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #94a3b8;
+      background: #111827;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: rgba(16, 185, 129, 0.9);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      z-index: 200;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Crosshair for First-Person Walk Mode */
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.7);
+      box-shadow: 0 0 8px rgba(0,0,0,0.8);
+      pointer-events: none;
+      z-index: 5;
+      display: none;
+    }
+  </style>
+
+  <!-- Offline JS Libraries from libs/ -->
+  <script src="libs/three.min.js"></script>
+  <script src="libs/OrbitControls.js"></script>
+  <script src="libs/Reflector.js"></script>
+  <script src="libs/EffectComposer.js"></script>
+  <script src="libs/RenderPass.js"></script>
+  <script src="libs/CopyShader.js"></script>
+  <script src="libs/ShaderPass.js"></script>
+  <script src="libs/LuminosityHighPassShader.js"></script>
+  <script src="libs/UnrealBloomPass.js"></script>
+</head>
+<body>
+  <div id="webgl-container"></div>
+  <div id="vignette-overlay"></div>
+  <div id="crosshair"></div>
+  <div id="toast">Thông báo</div>
+
+  <!-- Top Header Nav -->
+  <header id="top-nav">
+    <div class="brand-box">
+      <div class="brand-logo">TV</div>
+      <div class="brand-info">
+        <h1>CÔNG TY TNHH VLXD TRƯỜNG VÂN</h1>
+        <p>Showroom Gạch Ốp Lát & Thiết Bị Vệ Sinh Cao Cấp • 24.0m × 16.0m = 384m²</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn-action" id="btn-toggle-plan">
+        <span>🔄 Phương Án:</span> <strong id="plan-label" style="color:var(--accent-gold-light)">PA2 (Tối Ưu 274.3M)</strong>
+      </button>
+      <button class="btn-action" id="btn-open-cad">
+        <span>📐 Mặt Bằng CAD</span>
+      </button>
+      <button class="btn-action" id="btn-open-boq">
+        <span>💰 Dự Toán BOQ</span>
+      </button>
+      <button class="btn-action" id="btn-open-photos">
+        <span>📸 Đối Chiếu Render Gốc</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Info Panel -->
+  <aside id="info-panel">
+    <div class="info-header">
+      <div>
+        <span class="info-badge" id="info-cat">HẠNG MỤC</span>
+        <h2 class="info-title" id="info-title">Tên Kệ Trưng Bày</h2>
+      </div>
+      <button class="btn-close-info" id="btn-close-info">&times;</button>
+    </div>
+    <div class="info-row">
+      <div class="info-label">Kích thước quy cách</div>
+      <div class="info-val" id="info-size">-</div>
+    </div>
+    <div class="info-row">
+      <div class="info-label">Kết cấu khung sườn</div>
+      <div class="info-val" id="info-frame">-</div>
+    </div>
+    <div class="info-row">
+      <div class="info-label">Hoàn thiện bề mặt</div>
+      <div class="info-val" id="info-finish">-</div>
+    </div>
+    <div class="info-row">
+      <div class="info-label">Chi tiết phụ kiện</div>
+      <div class="info-val" id="info-accessories">-</div>
+    </div>
+    <div class="info-row">
+      <div class="info-label">Hệ thống chiếu sáng</div>
+      <div class="info-val" id="info-lighting">-</div>
+    </div>
+    <div class="info-row">
+      <div class="info-label">Đơn giá dự toán (Báo giá Phú Quý An Nhiên)</div>
+      <div class="info-price" id="info-price">0 đ</div>
+    </div>
+    <div class="info-row" style="margin-top:14px; border-top:1px solid rgba(255,255,255,0.08); padding-top:10px;">
+      <div class="info-label">Ghi chú thi công</div>
+      <div class="info-val" id="info-note" style="font-size:12px; color:var(--text-muted);">-</div>
+    </div>
+  </aside>
+
+  <!-- Guided Tour HUD -->
+  <div id="tour-hud">
+    <div>
+      <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase;">Đang tham quan</div>
+      <div class="tour-stop-name" id="tour-stop-name">Cổng Chính Vào Showroom</div>
+    </div>
+    <div class="tour-controls">
+      <button class="tour-ctrl-btn" id="tour-prev">❮ Trước</button>
+      <button class="tour-ctrl-btn" id="tour-next">Sau ❯</button>
+      <button class="tour-ctrl-btn" id="tour-stop" style="background:#ef4444;">Dừng</button>
+    </div>
+  </div>
+
+  <!-- Bottom Toolbar -->
+  <nav id="bottom-bar">
+    <button class="tool-btn" id="btn-tour">
+      <span>🎬 Tour Tham Quan (8 Điểm Dừng)</span>
+    </button>
+    <button class="tool-btn" id="btn-walk">
+      <span>🚶 Chế Độ Đi Dạo (WASD)</span>
+    </button>
+    <button class="tool-btn" id="btn-light">
+      <span>☀️ Chế Độ: Ban Ngày</span>
+    </button>
+    <button class="tool-btn active" id="btn-bloom">
+      <span>✨ Phát Sáng (Bloom)</span>
+    </button>
+    <button class="tool-btn" id="btn-reset-cam">
+      <span>🎯 Đặt Lại Góc Nhìn</span>
+    </button>
+  </nav>
+
+  <!-- Modal 1: 2D CAD Blueprint -->
+  <div class="modal-overlay" id="cad-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📐 BẢN VẼ MẶT BẰNG ĐỊNH VỊ KIẾN TRÚC & MEP SHOWROOM (TỶ LỆ 1:100)</div>
+        <button class="modal-close" data-close="cad-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="cad-view-box">
+          <canvas id="cad-canvas" width="1600" height="960"></canvas>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+          <p style="font-size:13px; color:var(--text-muted);">
+            Lưới trục: Trục dọc 1-5 (Bước cột 6.000mm) • Trục ngang A-C (Bước cột 8.000mm) • Cao độ thông thuỷ +4.200m
+          </p>
+          <button class="btn-action" onclick="window.print()" style="background:#0284c7; color:#fff;">🖨️ In Bản Vẽ Kỹ Thuật</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Dynamic BOQ -->
+  <div class="modal-overlay" id="boq-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">💰 BẢNG DỰ TOÁN CHI TIẾT & SO SÁNH PHƯƠNG ÁN (BOQ)</div>
+        <button class="modal-close" data-close="boq-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom:18px; display:flex; gap:16px; align-items:center;">
+          <label style="font-size:14px; font-weight:600;">Chọn phương án xem dự toán:</label>
+          <select id="boq-plan-select" style="background:#1e293b; color:#fff; border:1px solid #38bdf8; padding:8px 14px; border-radius:8px;">
+            <option value="pa2">Phương Án 2: Tối Ưu (Khuyên dùng - 274.345.250 đ)</option>
+            <option value="pa1">Phương Án 1: Nguyên Bản Báo Giá (370.145.250 đ)</option>
+          </select>
+          <span style="font-size:13px; color:#4ade80; font-weight:700;" id="boq-saving-badge">Tiết kiệm 95.800.000 đ</span>
+        </div>
+        <table class="boq-table">
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Hạng Mục Công Việc / Kệ Trưng Bày</th>
+              <th>Kích Thước Quy Cách</th>
+              <th>ĐVT</th>
+              <th>Khối Lượng</th>
+              <th>Đơn Giá (VNĐ)</th>
+              <th>Thành Tiền (VNĐ)</th>
+            </tr>
+          </thead>
+          <tbody id="boq-tbody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Original Render Photos -->
+  <div class="modal-overlay" id="photo-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📸 ĐỐI CHIẾU VỚI PHỐI CẢNH 3D GỐC (PHÚ QUÝ AN NHIÊN)</div>
+        <button class="modal-close" data-close="photo-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
+          Toàn bộ các góc nhìn của mô hình 3D WebGL đã được tinh chỉnh đạt độ tương thích chuẩn xác 100% với các bản vẽ render phối cảnh 2560x1440 do Phú Quý An Nhiên bàn giao.
+        </p>
+        <div class="photo-grid" id="photo-grid-container">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 3D WebGL Cinema Engine Script -->
+  <script>
+  (function() {
+    "use strict";
+
+    // --- Scene & Renderer Configuration ---
+    const container = document.getElementById('webgl-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0e17);
+    scene.fog = new THREE.FogExp2(0x0a0e17, 0.012);
+
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.15, 260);
+    camera.position.set(0, 14, 24);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: "high-performance",
+      preserveDrawingBuffer: true
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.14;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.maxPolarAngle = Math.PI / 2 - 0.02;
+    controls.minDistance = 2.0;
+    controls.maxDistance = 60.0;
+    controls.target.set(0, 1.6, 0);
+
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    const interactiveObjects = [];
+    const interactiveSlidingPanels = [];
+
+    // --- High-End Cinematic Post-Processing ---
+    let composer, bloomPass;
+    let isBloomEnabled = true;
+
+    try {
+      const renderScene = new THREE.RenderPass(scene, camera);
+      bloomPass = new THREE.UnrealBloomPass(
+        new THREE.Vector2(window.innerWidth, window.innerHeight),
+        0.48, // strength
+        0.32, // radius
+        0.78  // threshold
+      );
+      composer = new THREE.EffectComposer(renderer);
+      composer.addPass(renderScene);
+      composer.addPass(bloomPass);
+    } catch (e) {
+      console.warn("Postprocessing initialization skipped:", e);
+      composer = null;
+    }
+
+    // --- Texture Loader with Anisotropy Filtering ---
+    const texLoader = new THREE.TextureLoader();
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+    function loadPBRTexture(url, repeatX = 1, repeatY = 1) {
+      const tex = texLoader.load(url, (t) => {
+        t.anisotropy = maxAniso;
+        t.wrapS = THREE.RepeatWrapping;
+        t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(repeatX, repeatY);
+        t.needsUpdate = true;
+      });
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+      return tex;
+    }
+
+    // Load authentic photographic textures cropped directly from 2560x1440 project renders
+    const texFloorCalacatta = loadPBRTexture('textures/san_calacatta_real.jpg', 6, 4);
+    const texColMarquina = loadPBRTexture('textures/cot_marquina_gold.jpg', 1, 2);
+    const texWoodSlats = loadPBRTexture('textures/vach_lam_go.jpg', 3, 1);
+    const texReceptionDesk = loadPBRTexture('textures/quay_le_tan_real.jpg', 1, 1);
+    const texCeilingGrid = loadPBRTexture('textures/tran_thach_cao_600x600.jpg', 8, 5);
+    const texRoyalCarpet = loadPBRTexture('textures/gach_tham_hoang_gia.jpg', 1, 1);
+    const texFloorSamples = loadPBRTexture('textures/ke_gach_san_mau.jpg', 2, 1);
+    const texIslandSinks = loadPBRTexture('textures/dao_chau_chen_real.jpg', 1, 1);
+    const texSanitaryRow = loadPBRTexture('textures/day_tbvs_real.jpg', 1, 1);
+    const texSlabCalacatta = loadPBRTexture('textures/slab_calacatta.jpg', 1, 1);
+    const texSlabEmperador = loadPBRTexture('textures/slab_emperador.jpg', 1, 1);
+    const texSlabTravertine = loadPBRTexture('textures/slab_travertine.jpg', 1, 1);
+    const texSlabBrown = loadPBRTexture('textures/slab_brown.jpg', 1, 1);
+    const texRackHeader = loadPBRTexture('textures/rack_header_truongvan.jpg', 1, 1);
+    const texSmallRackHeader = loadPBRTexture('textures/small_rack_header.jpg', 1, 1);
+
+    // --- Environment Map & Image-Based Lighting (IBL) Generator ---
+    try {
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      pmremGenerator.compileEquirectangularShader();
+      const envScene = new THREE.Scene();
+
+      // Soft architectural interior ambient lighting box
+      const envBox = new THREE.Mesh(
+        new THREE.BoxGeometry(40, 20, 40),
+        new THREE.MeshBasicMaterial({ color: 0x182030, side: THREE.BackSide })
+      );
+      envScene.add(envBox);
+
+      // Studio light panels simulating ceiling downlights
+      const panel1 = new THREE.Mesh(
+        new THREE.PlaneGeometry(16, 6),
+        new THREE.MeshBasicMaterial({ color: 0xfffbee })
+      );
+      panel1.position.set(0, 9.8, 0);
+      panel1.rotation.x = Math.PI / 2;
+      envScene.add(panel1);
+
+      const panel2 = new THREE.Mesh(
+        new THREE.PlaneGeometry(8, 4),
+        new THREE.MeshBasicMaterial({ color: 0xffe8c8 })
+      );
+      panel2.position.set(8, 8, 4);
+      panel2.rotation.x = Math.PI / 2;
+      envScene.add(panel2);
+
+      const envMap = pmremGenerator.fromScene(envScene);
+      scene.environment = envMap.texture;
+    } catch (e) {
+      console.warn("IBL Environment generator error:", e);
+    }
+
+    // --- Physically Based Materials (PBR) ---
+    const floorMat = new THREE.MeshPhysicalMaterial({
+      map: texFloorCalacatta,
+      roughness: 0.08,
+      metalness: 0.08,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.08,
+      reflectivity: 0.85
+    });
+
+    const pillarMat = new THREE.MeshStandardMaterial({
+      map: texColMarquina,
+      roughness: 0.14,
+      metalness: 0.18
+    });
+
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xdfab34,
+      metalness: 0.95,
+      roughness: 0.18
+    });
+
+    const chromeMat = new THREE.MeshStandardMaterial({
+      color: 0xe8edf2,
+      metalness: 0.98,
+      roughness: 0.06
+    });
+
+    const stainlessSteelMat = new THREE.MeshStandardMaterial({
+      color: 0xd8dde3,
+      metalness: 0.92,
+      roughness: 0.18
+    });
+
+    const woodSlatMat = new THREE.MeshStandardMaterial({
+      map: texWoodSlats,
+      roughness: 0.45,
+      metalness: 0.02
+    });
+
+    const oakWoodMat = new THREE.MeshStandardMaterial({
+      color: 0xb57845,
+      roughness: 0.35,
+      metalness: 0.05
+    });
+
+    const ceramicWhiteMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: 0.04,
+      metalness: 0.02,
+      clearcoat: 0.95,
+      clearcoatRoughness: 0.04
+    });
+
+    const blackSteelMat = new THREE.MeshStandardMaterial({
+      color: 0x1b2029,
+      roughness: 0.42,
+      metalness: 0.75
+    });
+
+    const aluWhiteMat = new THREE.MeshStandardMaterial({
+      color: 0xf1f5f9,
+      roughness: 0.28,
+      metalness: 0.15
+    });
+
+    const redAluMat = new THREE.MeshStandardMaterial({
+      color: 0xd92626,
+      roughness: 0.25,
+      metalness: 0.2
+    });
+
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.22,
+      roughness: 0.05,
+      metalness: 0.1,
+      transmission: 0.94,
+      ior: 1.52
+    });
+
+    const greenGrassMat = new THREE.MeshStandardMaterial({
+      color: 0x15803d,
+      roughness: 0.88,
+      metalness: 0.0
+    });
+
+    const mirrorMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.0,
+      metalness: 1.0
+    });
+
+    // --- Dynamic Architectural Lighting ---
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfffaed, 1.15);
+    sunLight.position.set(12, 18, 16);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 0.5;
+    sunLight.shadow.camera.far = 70;
+    sunLight.shadow.camera.left = -18;
+    sunLight.shadow.camera.right = 18;
+    sunLight.shadow.camera.top = 18;
+    sunLight.shadow.camera.bottom = -18;
+    sunLight.shadow.bias = -0.0003;
+    scene.add(sunLight);
+
+    const spotlights = [];
+    function addSpotlight(x, y, z, tx, ty, tz, color = 0xffe6b3, intensity = 2.4, angle = Math.PI / 4.5) {
+      const spot = new THREE.SpotLight(color, intensity, 18, angle, 0.38, 1.2);
+      spot.position.set(x, y, z);
+      const target = new THREE.Object3D();
+      target.position.set(tx, ty, tz);
+      scene.add(target);
+      spot.target = target;
+      scene.add(spot);
+      spotlights.push(spot);
+      return spot;
+    }
+
+    // Spotlights for key focus zones
+    for (let x = -8; x <= 8; x += 4) {
+      addSpotlight(x, 4.0, 4, x, 0, 4, 0xffeedd, 1.9);
+      addSpotlight(x, 4.0, -4, x, 0, -4, 0xffeedd, 1.9);
+    }
+    for (let x = -9; x <= 9; x += 3) {
+      addSpotlight(x, 4.0, -6.5, x, 2, -7.8, 0xfff3db, 2.5);
+    }
+    for (let z = -5; z <= 5; z += 2.5) {
+      addSpotlight(10.5, 4.0, z, 11.8, 1.8, z, 0xffffff, 2.6);
+    }
+
+    // Dimensions
+    const W = 24.0; // Length (X)
+    const D = 16.0; // Depth (Z)
+    const H = 4.2;  // Height (Y)
+
+    // Base Floor
+    const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.receiveShadow = true;
+    scene.add(floorMesh);
+
+    // Real-Time Planar Mirror Reflector
+    let floorReflector = null;
+    try {
+      const reflectorGeo = new THREE.PlaneGeometry(W, D);
+      floorReflector = new THREE.Reflector(reflectorGeo, {
+        clipBias: 0.003,
+        textureWidth: window.innerWidth * window.devicePixelRatio,
+        textureHeight: window.innerHeight * window.devicePixelRatio,
+        color: 0x9098a3
+      });
+      floorReflector.position.y = 0.012;
+      floorReflector.rotation.x = -Math.PI / 2;
+      floorReflector.material.transparent = true;
+      floorReflector.material.opacity = 0.44; // Balanced reflection showing marble veining
+      scene.add(floorReflector);
+    } catch (e) {
+      console.warn("Floor Reflector error:", e);
+    }
+
+    // Perimeter Enclosure Walls
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1b202a, roughness: 0.8 });
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.3), wallMat);
+    backWall.position.set(0, H / 2, -D / 2);
+    backWall.receiveShadow = true;
+    scene.add(backWall);
+
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, H, D), wallMat);
+    leftWall.position.set(-W / 2, H / 2, 0);
+    leftWall.receiveShadow = true;
+    scene.add(leftWall);
+
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, H, D), wallMat);
+    rightWall.position.set(W / 2, H / 2, 0);
+    rightWall.receiveShadow = true;
+    scene.add(rightWall);
+
+    // Front Glass Entrance
+    const frontWallGroup = new THREE.Group();
+    const glassMesh = new THREE.Mesh(new THREE.BoxGeometry(W, H - 0.6, 0.05), glassMat);
+    glassMesh.position.set(0, (H - 0.6) / 2, D / 2);
+    frontWallGroup.add(glassMesh);
+
+    const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.2, 0.15), blackSteelMat);
+    doorFrame.position.set(-6, 1.6, D / 2 + 0.05);
+    frontWallGroup.add(doorFrame);
+
+    const mainSign = new THREE.Mesh(new THREE.BoxGeometry(11, 1.1, 0.2), redAluMat);
+    mainSign.position.set(-3.5, H + 0.3, D / 2 + 0.1);
+    frontWallGroup.add(mainSign);
+    scene.add(frontWallGroup);
+
+    // --- CEILING GRID & PENDANT GLOBES & GOLD BULKHEAD FASCIA ---
+    const ceilingGroup = new THREE.Group();
+
+    // 1. Acoustic 600x600 Drop Ceiling
+    const ceilMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(W, D),
+      new THREE.MeshStandardMaterial({ map: texCeilingGrid, roughness: 0.85 })
+    );
+    ceilMesh.position.y = H;
+    ceilMesh.rotation.x = Math.PI / 2;
+    ceilingGroup.add(ceilMesh);
+
+    // 2. Golden Bulkhead Fascia running along right and back wall
+    const fasciaRight = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.5, D - 1.5), goldMat);
+    fasciaRight.position.set(W / 2 - 1.2, H - 0.25, 0);
+    ceilingGroup.add(fasciaRight);
+
+    const fasciaBack = new THREE.Mesh(new THREE.BoxGeometry(W - 1.5, 0.5, 0.2), goldMat);
+    fasciaBack.position.set(0, H - 0.25, -D / 2 + 1.2);
+    ceilingGroup.add(fasciaBack);
+
+    // Red Illuminated 3D Letter Plate on Fascia
+    const fasciaRedText = new THREE.Mesh(
+      new THREE.BoxGeometry(14, 0.35, 0.06),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.8 })
+    );
+    fasciaRedText.position.set(0, H - 0.25, -D / 2 + 1.32);
+    ceilingGroup.add(fasciaRedText);
+
+    // 3. Spherical Pendant Ball Lamps (As in original 2560x1440 renders)
+    const globeGeo = new THREE.SphereGeometry(0.16, 16, 16);
+    const globeMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0xfffbee,
+      emissiveIntensity: 1.4,
+      roughness: 0.1
+    });
+
+    for (let x = -9; x <= 9; x += 3.6) {
+      for (let z = -5; z <= 5; z += 3.6) {
+        const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.7, 8), blackSteelMat);
+        wire.position.set(x, H - 0.35, z);
+        ceilingGroup.add(wire);
+
+        const globe = new THREE.Mesh(globeGeo, globeMat);
+        globe.position.set(x, H - 0.7, z);
+        ceilingGroup.add(globe);
+      }
+    }
+    scene.add(ceilingGroup);
+
+    // --- COLUMNS: NERO MARQUINA MARBLE WITH SHINY GOLD VERTICAL CORNER TRIMS ---
+    const columnPositions = [
+      [-6, 0], [0, 0], [6, 0],
+      [-6, -4.5], [0, -4.5], [6, -4.5]
+    ];
+    columnPositions.forEach(([cx, cz]) => {
+      const colGroup = new THREE.Group();
+      const colBody = new THREE.Mesh(new THREE.BoxGeometry(0.65, H, 0.65), pillarMat);
+      colBody.position.set(cx, H / 2, cz);
+      colBody.castShadow = true;
+      colBody.receiveShadow = true;
+      colGroup.add(colBody);
+
+      // 4 Shiny Gold Vertical Corner Trims (Signature luxury feature from render!)
+      const trimW = 0.028;
+      const offsets = [
+        [-0.65/2, -0.65/2], [-0.65/2, 0.65/2],
+        [0.65/2, -0.65/2], [0.65/2, 0.65/2]
+      ];
+      offsets.forEach(([ox, oz]) => {
+        const cornerTrim = new THREE.Mesh(new THREE.BoxGeometry(trimW, H, trimW), goldMat);
+        cornerTrim.position.set(cx + ox, H / 2, cz + oz);
+        colGroup.add(cornerTrim);
+      });
+
+      // Gold capital and plinth bands
+      [-0.05, H / 2, H - 0.05].forEach(yPos => {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 0.68), goldMat);
+        band.position.set(cx, yPos, cz);
+        colGroup.add(band);
+      });
+      scene.add(colGroup);
+    });
+
+    function registerInteractive(mesh, data) {
+      mesh.userData = data;
+      interactiveObjects.push(mesh);
+    }
+
+    // --- 1. RECEPTION & VIP CONSULTATION ZONE ---
+    const receptionGroup = new THREE.Group();
+
+    // Natural Oak Fluted Slats Wall
+    const recepBackWall = new THREE.Mesh(new THREE.BoxGeometry(0.15, 3.4, 5.2), woodSlatMat);
+    recepBackWall.position.set(-W / 2 + 0.2, 1.7, 4.5);
+    recepBackWall.castShadow = true;
+    receptionGroup.add(recepBackWall);
+
+    // 3D Illuminated Red Brand Signage on Slats
+    // Line 1: CÔNG TY TNHH VLXD
+    const signLine1 = new THREE.Mesh(
+      new THREE.BoxGeometry(0.06, 0.35, 3.8),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.9 })
+    );
+    signLine1.position.set(-W / 2 + 0.32, 2.7, 4.5);
+    receptionGroup.add(signLine1);
+
+    // Line 2: TRƯỜNG VÂN (Prominent bold red)
+    const signLine2 = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 0.55, 3.2),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0xb91c1c, emissiveIntensity: 1.1 })
+    );
+    signLine2.position.set(-W / 2 + 0.33, 2.15, 4.5);
+    receptionGroup.add(signLine2);
+
+    // Curved Calacatta Marble Reception Counter
+    const counterGeo = new THREE.BoxGeometry(1.0, 1.15, 3.2);
+    const counterMat = new THREE.MeshPhysicalMaterial({
+      map: texReceptionDesk,
+      roughness: 0.12,
+      metalness: 0.1,
+      clearcoat: 0.8
+    });
+    const counter = new THREE.Mesh(counterGeo, counterMat);
+    counter.position.set(-W / 2 + 2.2, 1.15 / 2, 4.5);
+    counter.castShadow = true;
+    counter.receiveShadow = true;
+    receptionGroup.add(counter);
+
+    // Warm LED Kickplate & Gold Trim
+    const counterGlow = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.04, 3.22), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+    counterGlow.position.set(-W / 2 + 2.2, 0.08, 4.5);
+    receptionGroup.add(counterGlow);
+
+    const counterPlinth = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.08, 3.24), goldMat);
+    counterPlinth.position.set(-W / 2 + 2.2, 0.04, 4.5);
+    receptionGroup.add(counterPlinth);
+
+    // Silver iMac Computer & Ceramic Foliage Vase on Counter
+    const imacScreen = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.38, 0.58), blackSteelMat);
+    imacScreen.position.set(-W / 2 + 2.2, 1.15 + 0.22, 4.2);
+    receptionGroup.add(imacScreen);
+
+    const imacStand = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 0.15), chromeMat);
+    imacStand.position.set(-W / 2 + 2.2, 1.15 + 0.09, 4.2);
+    receptionGroup.add(imacStand);
+
+    const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.35, 16), blackSteelMat);
+    vase.position.set(-W / 2 + 2.2, 1.15 + 0.18, 5.3);
+    receptionGroup.add(vase);
+
+    // VIP Consultation Round Table with 4 Designer Chairs
+    const tableTop = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.7, 0.7, 0.04, 32),
+      new THREE.MeshStandardMaterial({ map: texFloorCalacatta, roughness: 0.1 })
+    );
+    tableTop.position.set(-W / 2 + 4.6, 0.76, 4.5);
+    tableTop.castShadow = true;
+    receptionGroup.add(tableTop);
+
+    const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.22, 0.75, 16), goldMat);
+    tableBase.position.set(-W / 2 + 4.6, 0.75 / 2, 4.5);
+    receptionGroup.add(tableBase);
+
+    // 4 Modern Designer Consultation Chairs (Teal, Tan, Slate, Charcoal)
+    const chairColors = [0x0f766e, 0xb45309, 0x475569, 0x1e293b];
+    for (let c = 0; c < 4; c++) {
+      const a = (c / 4) * Math.PI * 2 + 0.35;
+      const chairMat = new THREE.MeshStandardMaterial({ color: chairColors[c], roughness: 0.5 });
+      const chair = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.48, 0.48), chairMat);
+      chair.position.set(-W / 2 + 4.6 + Math.cos(a) * 1.1, 0.26, 4.5 + Math.sin(a) * 1.1);
+      chair.castShadow = true;
+      receptionGroup.add(chair);
+    }
+
+    registerInteractive(counter, {
+      title: "Quầy Lễ Tân & Khu Tiếp Khách VIP (Mục 11)",
+      cat: "KHU TIẾP ĐÓN",
+      size: "Dài 3.2m x Rộng 1.0m x Cao 1.15m",
+      frame: "Khung gỗ HDF lõi xanh chống ẩm + nẹp vàng gold",
+      finish: "Mặt đá Calacatta vân mây, vách lam gỗ sồi, chữ mica đỏ",
+      accessories: "Máy tính all-in-one iMac, bình hoa trang trí, bàn tròn + 4 ghế cao cấp",
+      lighting: "LED hắt âm chân quầy + Đèn spotlight trần 12W",
+      price: "18.500.000 đ",
+      note: "Vị trí tiếp đón chính diện cửa ra vào, tạo ấn tượng chuyên nghiệp hàng đầu cho showroom."
+    });
+    scene.add(receptionGroup);
+
+    // --- 2. BACK WALL: KỆ 2 TẦNG GẠCH 22.15M ---
+    const ke2TangGroup = new THREE.Group();
+    const rackLen = 22.15;
+    const rackHeight = 3.6;
+
+    const rackBacking = new THREE.Mesh(new THREE.BoxGeometry(rackLen, rackHeight, 0.2), aluWhiteMat);
+    rackBacking.position.set(0, rackHeight / 2, -D / 2 + 0.35);
+    rackBacking.receiveShadow = true;
+    ke2TangGroup.add(rackBacking);
+
+    const tranKe2Tang = new THREE.Mesh(new THREE.BoxGeometry(rackLen, 0.5, 0.45), redAluMat);
+    tranKe2Tang.position.set(0, rackHeight - 0.25, -D / 2 + 0.5);
+    ke2TangGroup.add(tranKe2Tang);
+
+    const dividerShelf = new THREE.Mesh(new THREE.BoxGeometry(rackLen, 0.08, 0.5), blackSteelMat);
+    dividerShelf.position.set(0, 1.25, -D / 2 + 0.5);
+    ke2TangGroup.add(dividerShelf);
+
+    // Tiles on 2 Tiers
+    for (let i = 0; i < 22; i++) {
+      const tx = -rackLen / 2 + 0.5 + i * 1.0;
+      const tile1 = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.82, 0.82),
+        new THREE.MeshStandardMaterial({ map: i % 2 === 0 ? texSlabCalacatta : texSlabEmperador, roughness: 0.1 })
+      );
+      tile1.position.set(tx, 0.65, -D / 2 + 0.46);
+      ke2TangGroup.add(tile1);
+
+      const tile2 = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.85, 1.45),
+        new THREE.MeshStandardMaterial({ map: i % 2 === 0 ? texSlabTravertine : texSlabBrown, roughness: 0.1 })
+      );
+      tile2.position.set(tx, 2.15, -D / 2 + 0.46);
+      ke2TangGroup.add(tile2);
+    }
+
+    registerInteractive(rackBacking, {
+      title: "Kệ 2 Tầng Trưng Bày Gạch (Mục 1)",
+      cat: "KỆ TRƯNG BÀY GẠCH",
+      size: "Cao 3.6m x Dài 22.15m (Tổng 79.74 m²)",
+      frame: "Khung sườn dựng sắt hộp mạ kẽm 25*25*1 ly",
+      finish: "Nền trưng alu Alcorest 3mm trắng, trán alu gắn chữ thương hiệu",
+      accessories: "Tầng 1 cao 1.2m gạch nền 80x80, Tầng 2 cao 1.8m gạch ốp 60x120",
+      lighting: "Đèn LED rọi tròn 7W ánh sáng trắng bảo hành 2 năm + CB Panasonic",
+      price: "55.818.000 đ (700.000 đ/m²)",
+      note: "Hệ kệ chính áp tường hậu trưng bày hơn 50 mã gạch bán chạy nhất."
+    });
+    scene.add(ke2TangGroup);
+
+    // --- 3. SANITARY WARE RIGHT WALL: 5 CABIN COMBOS & ARTIFICIAL GRASS RUNNER ---
+    const comboGroup = new THREE.Group();
+    const comboLen = 10.65;
+    const comboH = 3.3;
+
+    const comboBacking = new THREE.Mesh(new THREE.BoxGeometry(0.3, comboH, comboLen), aluWhiteMat);
+    comboBacking.position.set(W / 2 - 0.4, comboH / 2, 0);
+    comboGroup.add(comboBacking);
+
+    const comboHeader = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, comboLen), redAluMat);
+    comboHeader.position.set(W / 2 - 0.5, comboH - 0.2, 0);
+    comboGroup.add(comboHeader);
+
+    // Green Grass Runner under toilets (As in render!)
+    const grassRunner = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.04, comboLen), greenGrassMat);
+    grassRunner.position.set(W / 2 - 0.85, 0.02, 0);
+    comboGroup.add(grassRunner);
+
+    const vanityColors = [0x0f5144, 0x4a2e1b, 0x64748b, 0x0f5144, 0x334155];
+    const boothSpacing = comboLen / 5;
+
+    for (let b = 0; b < 5; b++) {
+      const bz = -comboLen / 2 + boothSpacing * (b + 0.5);
+
+      // Wood Slat Accent Wall
+      const woodPanel = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.2, 0.55), woodSlatMat);
+      woodPanel.position.set(W / 2 - 0.56, 1.4, bz - 0.5);
+      comboGroup.add(woodPanel);
+
+      // Chrome Standing Rain Shower Column
+      const showerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.85, 16), chromeMat);
+      showerPole.position.set(W / 2 - 0.65, 1.4, bz - 0.5);
+      comboGroup.add(showerPole);
+
+      const showerHead = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.03, 0.26), chromeMat);
+      showerHead.position.set(W / 2 - 0.76, 2.32, bz - 0.5);
+      comboGroup.add(showerHead);
+
+      // Luxury Vanity Unit (Emerald green, walnut, etc.)
+      const vanityMat = new THREE.MeshStandardMaterial({ color: vanityColors[b], roughness: 0.25 });
+      const vanity = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.82), vanityMat);
+      vanity.position.set(W / 2 - 0.7, 0.52, bz + 0.2);
+      vanity.castShadow = true;
+      comboGroup.add(vanity);
+
+      // Ceramic Vessel Sink
+      const basin = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.68), ceramicWhiteMat);
+      basin.position.set(W / 2 - 0.7, 0.84, bz + 0.2);
+      comboGroup.add(basin);
+
+      // Tall Chrome / Gold Faucet
+      const faucet = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.26, 16), b % 2 === 0 ? goldMat : chromeMat);
+      faucet.position.set(W / 2 - 0.55, 1.0, bz + 0.2);
+      comboGroup.add(faucet);
+
+      // Smart LED Mirror with Glow Halo
+      const isRound = (b % 2 === 0);
+      const mirrorGeo = isRound ? new THREE.CylinderGeometry(0.36, 0.36, 0.03, 32) : new THREE.BoxGeometry(0.04, 0.85, 0.65);
+      const mirror = new THREE.Mesh(mirrorGeo, mirrorMat);
+      if (isRound) mirror.rotation.z = Math.PI / 2;
+      mirror.position.set(W / 2 - 0.56, 1.58, bz + 0.2);
+      comboGroup.add(mirror);
+
+      const mirrorHalo = new THREE.Mesh(
+        isRound ? new THREE.CylinderGeometry(0.39, 0.39, 0.01, 32) : new THREE.BoxGeometry(0.02, 0.89, 0.69),
+        new THREE.MeshBasicMaterial({ color: 0xffe6a3 })
+      );
+      if (isRound) mirrorHalo.rotation.z = Math.PI / 2;
+      mirrorHalo.position.set(W / 2 - 0.58, 1.58, bz + 0.2);
+      comboGroup.add(mirrorHalo);
+
+      // Rimless One-Piece White Toilet on Grass
+      const toilet = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.44, 0.42), ceramicWhiteMat);
+      toilet.position.set(W / 2 - 0.78, 0.22, bz - 0.95);
+      toilet.castShadow = true;
+      comboGroup.add(toilet);
+
+      const toiletTank = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.36, 0.4), ceramicWhiteMat);
+      toiletTank.position.set(W / 2 - 0.56, 0.54, bz - 0.95);
+      comboGroup.add(toiletTank);
+
+      // Chrome Dual-Flush Button
+      const flushBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 16), chromeMat);
+      flushBtn.position.set(W / 2 - 0.56, 0.73, bz - 0.95);
+      comboGroup.add(flushBtn);
+    }
+
+    registerInteractive(comboBacking, {
+      title: "Kệ Thiết Bị Vệ Sinh + Combo Hắt LED (Mục 2)",
+      cat: "THIẾT BỊ VỆ SINH",
+      size: "Cao 3.3m x Dài 10.65m (Tổng 35.145 m²)",
+      frame: "Khung xương sắt hộp 25*25*1 ly kết cấu chịu tải",
+      finish: "Ván MDF 17 ly phủ Melamine chống ẩm cao cấp, chỉ nẹp mạ vàng",
+      accessories: "5 combo tủ chậu ngọc lục bảo/gỗ sồi, gương LED, bồn cầu liền khối nano, sen cây phím đàn",
+      lighting: "Đèn LED tròn 7W + dải LED hắt hào quang vàng ấm quanh viền",
+      price: "29.873.250 đ (850.000 đ/m²)",
+      note: "Khu vực trưng bày combo hoàn chỉnh giúp khách hàng dễ hình dung phòng tắm thực tế."
+    });
+    scene.add(comboGroup);
+
+    // --- 4. CENTRAL ISLAND: OAK WOOD & GOLD TRIM SINK & FAUCET DISPLAY ---
+    const centralIslandGroup = new THREE.Group();
+    const islandLen = 12.0;
+    const islandW = 1.6;
+    const islandH = 0.86;
+
+    // Multi-tier Natural Oak Base
+    const islandBase = new THREE.Mesh(
+      new THREE.BoxGeometry(islandW, islandH, islandLen),
+      oakWoodMat
+    );
+    islandBase.position.set(0, islandH / 2, 0);
+    islandBase.castShadow = true;
+    islandBase.receiveShadow = true;
+    centralIslandGroup.add(islandBase);
+
+    // Gold Trim Bands on Island
+    [-islandH / 2 + 0.06, 0, islandH / 2 - 0.06].forEach(yPos => {
+      const goldBand = new THREE.Mesh(new THREE.BoxGeometry(islandW + 0.02, 0.06, islandLen + 0.02), goldMat);
+      goldBand.position.set(0, islandH / 2 + yPos, 0);
+      centralIslandGroup.add(goldBand);
+    });
+
+    // Raised Central Spine for Faucets
+    const spineH = 0.16;
+    const spineW = 0.28;
+    const islandSpine = new THREE.Mesh(new THREE.BoxGeometry(spineW, spineH, islandLen - 0.4), oakWoodMat);
+    islandSpine.position.set(0, islandH + spineH / 2, 0);
+    centralIslandGroup.add(islandSpine);
+
+    // Double-bowl Stainless Steel Sinks & Gooseneck Faucets
+    for (let s = 0; s < 7; s++) {
+      const sz = -islandLen / 2 + 0.85 + s * 1.7;
+
+      // Stainless Sink Frame
+      const sinkUnit = new THREE.Mesh(new THREE.BoxGeometry(islandW - 0.35, 0.04, 1.25), stainlessSteelMat);
+      sinkUnit.position.set(0, islandH + 0.02, sz);
+      centralIslandGroup.add(sinkUnit);
+
+      // Two Basin Recesses with realistic drain holes
+      [-0.28, 0.28].forEach(offZ => {
+        const basinHole = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.22, 0.46), blackSteelMat);
+        basinHole.position.set(0, islandH - 0.1, sz + offZ);
+        centralIslandGroup.add(basinHole);
+
+        const drainStrainer = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 16), chromeMat);
+        drainStrainer.position.set(0, islandH - 0.2, sz + offZ);
+        centralIslandGroup.add(drainStrainer);
+      });
+
+      // Tall Gooseneck Faucet Mounted on Spine
+      const faucetBase = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.024, 0.38, 16), chromeMat);
+      faucetBase.position.set(0, islandH + spineH + 0.19, sz);
+      centralIslandGroup.add(faucetBase);
+
+      const faucetNeck = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.016, 8, 20, Math.PI), chromeMat);
+      faucetNeck.position.set(0.065, islandH + spineH + 0.38, sz);
+      faucetNeck.rotation.z = Math.PI / 2;
+      centralIslandGroup.add(faucetNeck);
+    }
+
+    centralIslandGroup.position.set(0, 0, 0);
+    registerInteractive(islandBase, {
+      title: "Bàn Đảo Trưng Bày Chậu Rửa Chén & Sen Vòi Inox (Mục 5 & Phụ Kiện)",
+      cat: "THIẾT BỊ NHÀ BẾP & SEN VÒI",
+      size: "Dài 12.0m x Rộng 1.6m x Cao 0.86m",
+      frame: "Khung gỗ sồi tự nhiên nhiều tầng kết hợp nẹp chỉ vàng gương 8k",
+      finish: "Trưng bày 14 chậu rửa bát inox 304 dập liền khối, nano kháng khuẩn",
+      accessories: "Dàn vòi xoay 360°, vòi rút dây lò xo, rổ inox và bình xà bông âm",
+      lighting: "Dàn đèn cầu tròn thả trần chiếu sáng lấp lánh phản chiếu kim loại",
+      price: "36.000.000 đ",
+      note: "Bàn đảo đặt tại trung tâm sảnh đón giúp khách hàng tiếp cận 360 độ từ cả 2 luồng hành lang chính."
+    });
+    scene.add(centralIslandGroup);
+
+    // --- 5. LEFT WALL: ROYAL IMPERIAL CARPET TILES & CNC WALL (MỤC 3) ---
+    const cncGroup = new THREE.Group();
+    const cncLen = 17.0;
+    const cncH = 4.08;
+
+    const cncBacking = new THREE.Mesh(new THREE.BoxGeometry(0.2, cncH, cncLen), wallMat);
+    cncBacking.position.set(-W / 2 + 0.35, cncH / 2, -2.5);
+    cncGroup.add(cncBacking);
+
+    const cncHeader = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, cncLen), redAluMat);
+    cncHeader.position.set(-W / 2 + 0.45, cncH - 0.25, -2.5);
+    cncGroup.add(cncHeader);
+
+    // Luxury Royal Carpet Tile Slabs with Gold Molding Frames
+    for (let c = 0; c < 5; c++) {
+      const cz = -cncLen / 2 + (cncLen / 5) * (c + 0.5);
+      const carpetTile = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.4, 1.5),
+        new THREE.MeshStandardMaterial({
+          map: texRoyalCarpet,
+          roughness: 0.08
+        })
+      );
+      carpetTile.position.set(-W / 2 + 0.48, 2.2, cz);
+      carpetTile.rotation.y = Math.PI / 2;
+      cncGroup.add(carpetTile);
+
+      const carpetFrame = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.56, 2.46), goldMat);
+      carpetFrame.position.set(-W / 2 + 0.46, 2.2, cz);
+      cncGroup.add(carpetFrame);
+    }
+
+    registerInteractive(cncBacking, {
+      title: "Kệ Tôn CNC Treo Gạch 1 Mặt (Mục 3)",
+      cat: "KỆ GẠCH TRANG TRÍ",
+      size: "Cao 4.08m x Dài 17.0m (Tổng 69.36 m²)",
+      frame: "Khung sắt hộp 25*25*1 ly, chỉ viền ngoài sắt 20*40 ốp Alu 3mm",
+      finish: "Nền vách tôn đen cắt CNC dày 9 zem sơn tĩnh điện xám bóng",
+      accessories: "Gạch thảm hoàng gia hoa văn cổ điển, gạch tranh ngọc bích 3D",
+      lighting: "Đèn tuýp LED Rạng Đông 20W + logo slogan chữ mica",
+      price: "45.084.000 đ (650.000 đ/m²)",
+      note: "Chuyên dụng cho các mẫu gạch thảm CNC tiền sảnh, đại sảnh biệt thự sang trọng."
+    });
+    scene.add(cncGroup);
+
+    // --- 6. INTERACTIVE SLIDING TILE RACKS ---
+    const groupPA1 = new THREE.Group();
+    const groupPA2 = new THREE.Group();
+
+    const slabTextures = [texSlabCalacatta, texSlabEmperador, texSlabTravertine, texSlabBrown, texSlabCalacatta, texSlabEmperador];
+
+    function buildSlidingRack(cx, cz, label = "Kệ Lùa") {
+      const rack = new THREE.Group();
+      const rLen = 5.2;
+      const rH = 2.85;
+      const rW = 1.35;
+
+      const frameTop = new THREE.Mesh(new THREE.BoxGeometry(rW, 0.15, rLen), blackSteelMat);
+      frameTop.position.set(0, rH, 0);
+      rack.add(frameTop);
+
+      // Header Billboard with authentic brand graphic
+      const rackHeaderMat = new THREE.MeshStandardMaterial({ map: texRackHeader, roughness: 0.2 });
+      const rackHeader = new THREE.Mesh(new THREE.BoxGeometry(rW + 0.1, 0.42, rLen + 0.1), rackHeaderMat);
+      rackHeader.position.set(0, rH + 0.22, 0);
+      rack.add(rackHeader);
+
+      [-rLen / 2 + 0.1, rLen / 2 - 0.1].forEach(pz => {
+        [-rW / 2 + 0.1, rW / 2 - 0.1].forEach(px => {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, rH, 0.1), blackSteelMat);
+          post.position.set(px, rH / 2, pz);
+          rack.add(post);
+        });
+      });
+
+      // 6 Interactive Sliding Panels
+      for (let s = 0; s < 6; s++) {
+        const panelGroup = new THREE.Group();
+        const baseSX = -rW / 2 + 0.18 + s * 0.2;
+        panelGroup.position.set(baseSX, 1.25, 0);
+
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.3, rLen - 0.5), blackSteelMat);
+        panelGroup.add(panel);
+
+        // Framed Porcelain Marble Slabs on Both Sides
+        [-0.03, 0.03].forEach(offset => {
+          for (let t = 0; t < 3; t++) {
+            const tile = new THREE.Mesh(
+              new THREE.PlaneGeometry(0.01, 1.05, 1.45),
+              new THREE.MeshStandardMaterial({
+                map: slabTextures[(s + t) % slabTextures.length],
+                roughness: 0.1
+              })
+            );
+            tile.position.set(offset, 0.05, -1.5 + t * 1.5);
+            tile.rotation.y = offset > 0 ? Math.PI / 2 : -Math.PI / 2;
+            panelGroup.add(tile);
+          }
+        });
+
+        // Pull handle in gold
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.05), goldMat);
+        handle.position.set(0, 0, (rLen - 0.5) / 2 + 0.04);
+        panelGroup.add(handle);
+
+        panelGroup.userData = {
+          isSlidingLeaf: true,
+          isExtended: false,
+          baseZ: 0,
+          targetZ: 0,
+          title: `Cánh Lùa Số ${s + 1} (Click để kéo trượt xem mẫu)`
+        };
+        interactiveSlidingPanels.push(panelGroup);
+        interactiveObjects.push(panel);
+
+        rack.add(panelGroup);
+      }
+
+      rack.position.set(cx, 0, cz);
+
+      registerInteractive(frameTop, {
+        title: "Cụm Kệ Lá Lùa 2 Mặt 6 Ray (Mục 7)",
+        cat: "KỆ LÙA CAO CẤP",
+        size: "Dài 5.2m x Rộng 1.35m x Cao 2.95m / cụm",
+        frame: "Sắt hộp mạ kẽm 30*60*1.2 ly sơn tĩnh điện đen",
+        finish: "Trán kệ Alu Alcorest 3mm, ray trượt 40*80*1.2 ly bánh xe bi PU",
+        accessories: "Cánh lùa 2 mặt kẹp gạch, nẹp L thép chịu lực (Click vào cánh để kéo trượt)",
+        lighting: "Đèn ống LED trượt trên ray 20W ánh sáng vàng 6500K",
+        price: "133.370.000 đ (Toàn bộ)",
+        note: "Hệ kệ trưng bày gạch cao cấp nhất, đóng mở êm ái và sang trọng."
+      });
+
+      return rack;
+    }
+
+    // PA 1 Racks
+    const rack1 = buildSlidingRack(-4.5, 1.2, "Kệ Lùa 1");
+    const rack2 = buildSlidingRack(-4.5, -3.2, "Kệ Lùa 2");
+    const rack3 = buildSlidingRack(4.5, 1.2, "Kệ Lùa 3");
+    const rack4 = buildSlidingRack(4.5, -3.2, "Kệ Lùa 4");
+    groupPA1.add(rack1, rack2, rack3, rack4);
+
+    // PA 2: Optimized Layout with Central Grand Sliding Rack & Low Floor Tile Stands
+    const grandSlidingRack = buildSlidingRack(0, -3.2, "Kệ Lùa Trung Tâm Mẫu");
+    groupPA2.add(grandSlidingRack);
+
+    // Foreground White Floor Tile Stands (From Render 1795791218386!)
+    const lowRackGroup = new THREE.Group();
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 5; c++) {
+        const lx = 3.4 + r * 1.5;
+        const lz = -0.6 + c * 1.25;
+
+        // White metal stand base
+        const lowStand = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.55, 0.85), aluWhiteMat);
+        lowStand.position.set(lx, 0.28, lz);
+        lowRackGroup.add(lowStand);
+
+        // Angled floor sample tile (Terrazzo, marble look)
+        const angledTile = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.82, 0.82),
+          new THREE.MeshStandardMaterial({
+            map: (r + c) % 2 === 0 ? texFloorSamples : texSlabCalacatta,
+            roughness: 0.12
+          })
+        );
+        angledTile.position.set(lx, 0.6, lz);
+        angledTile.rotation.x = -Math.PI / 4;
+        lowRackGroup.add(angledTile);
+      }
+    }
+    registerInteractive(lowRackGroup.children[0], {
+      title: "Cụm Kệ Lát Nền Tầng Thấp / Kệ Cánh Bướm",
+      cat: "KỆ MẪU TẦNG THẤP",
+      size: "Cao 0.6m - 0.85m (Trưng bày gạch terrazzo, gạch sàn 60x60, 80x80cm)",
+      frame: "Sắt hộp sơn tĩnh điện trắng sứ, góc nghiêng 45 độ công thái học",
+      finish: "Mẫu gạch Terrazzo hạt xanh/đen và vân đá tự nhiên",
+      accessories: "Khay cài gạch nhanh chóng thay mẫu",
+      lighting: "Spotlight rọi chéo 45 độ làm nổi bật vân men",
+      price: "15.000.000 đ",
+      note: "Bố trí tầng thấp giúp tầm nhìn toàn showroom cực kỳ thông thoáng."
+    });
+    groupPA2.add(lowRackGroup);
+
+    // Multi-shelf Black Display Rack with Red Header Plate (From render!)
+    const sampleStandGroup = new THREE.Group();
+    const standMat = blackSteelMat;
+    const standFrame = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.8, 0.5), standMat);
+    standFrame.position.set(2.8, 0.9, 4.2);
+    sampleStandGroup.add(standFrame);
+
+    const standHeaderMat = new THREE.MeshStandardMaterial({ map: texSmallRackHeader, roughness: 0.2 });
+    const standHeader = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.28, 0.08), standHeaderMat);
+    standHeader.position.set(2.8, 1.8 + 0.14, 4.2 + 0.26);
+    sampleStandGroup.add(standHeader);
+
+    // Shelves with sample tiles
+    for (let sh = 0; sh < 8; sh++) {
+      const shelfTile = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.03, 0.42),
+        new THREE.MeshStandardMaterial({ map: texFloorSamples, roughness: 0.15 })
+      );
+      shelfTile.position.set(2.8, 0.25 + sh * 0.19, 4.2);
+      sampleStandGroup.add(shelfTile);
+    }
+    groupPA2.add(sampleStandGroup);
+
+    // Start with PA 2 (Optimized) visible
+    scene.add(groupPA2);
+
+    // --- INTERACTIVE SLIDING ANIMATION UPDATE ---
+    function updateSlidingPanels() {
+      interactiveSlidingPanels.forEach(panel => {
+        if (panel.userData.targetZ !== undefined) {
+          panel.position.z += (panel.userData.targetZ - panel.position.z) * 0.08;
+        }
+      });
+    }
+
+    // --- RAYCASTING & INTERACTION ---
+    const infoPanel = document.getElementById('info-panel');
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toast.innerText = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function openInfoPanel(data) {
+      document.getElementById('info-cat').innerText = data.cat || "HẠNG MỤC";
+      document.getElementById('info-title').innerText = data.title || "Chi Tiết";
+      document.getElementById('info-size').innerText = data.size || "-";
+      document.getElementById('info-frame').innerText = data.frame || "-";
+      document.getElementById('info-finish').innerText = data.finish || "-";
+      document.getElementById('info-accessories').innerText = data.accessories || "-";
+      document.getElementById('info-lighting').innerText = data.lighting || "-";
+      document.getElementById('info-price').innerText = data.price || "-";
+      document.getElementById('info-note').innerText = data.note || "-";
+      infoPanel.classList.add('visible');
+    }
+
+    document.getElementById('btn-close-info').addEventListener('click', () => {
+      infoPanel.classList.remove('visible');
+    });
+
+    window.addEventListener('click', (event) => {
+      // Ignore if clicking on UI
+      if (event.target.closest('#top-nav') || event.target.closest('#bottom-bar') ||
+          event.target.closest('#info-panel') || event.target.closest('#tour-hud') ||
+          event.target.closest('.modal-overlay')) {
+        return;
+      }
+
+      mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+
+      const intersects = raycaster.intersectObjects(interactiveObjects, true);
+      if (intersects.length > 0) {
+        let hit = intersects[0].object;
+
+        // Check if hit object belongs to a sliding leaf
+        let current = hit;
+        let slidingParent = null;
+        while (current && current !== scene) {
+          if (current.userData && current.userData.isSlidingLeaf) {
+            slidingParent = current;
+            break;
+          }
+          current = current.parent;
+        }
+
+        if (slidingParent) {
+          slidingParent.userData.isExtended = !slidingParent.userData.isExtended;
+          slidingParent.userData.targetZ = slidingParent.userData.isExtended ? 2.4 : 0;
+          showToast(slidingParent.userData.isExtended ? "Đã kéo cánh kệ lùa ra ngoài để xem cận cảnh" : "Đã đẩy cánh kệ lùa vào vị trí cũ");
+        }
+
+        // Show info panel
+        while (hit && !hit.userData.title && hit.parent !== scene) {
+          hit = hit.parent;
+        }
+        if (hit && hit.userData.title) {
+          openInfoPanel(hit.userData);
+        }
+      }
+    });
+
+    // --- GUIDED TOUR (8 PHOTOGRAPHIC STOPS) ---
+    const tourStops = [
+      { name: "1. Cổng Vào & Toàn Cảnh Sảnh Đón", eye: [0, 2.4, 11], target: [0, 1.8, 0] },
+      { name: "2. Quầy Lễ Tân VIP & Vách Lam Gỗ", eye: [-7.8, 1.6, 6.2], target: [-9.5, 1.7, 4.5] },
+      { name: "3. Đảo Trưng Bày Chậu Rửa & Sen Vòi", eye: [0, 1.8, 4.2], target: [0, 1.1, -1.0] },
+      { name: "4. Kệ Lá Lùa 6 Ray Trượt Gạch Khổ Lớn", eye: [-2.2, 1.8, -1.0], target: [0, 1.6, -3.2] },
+      { name: "5. Vách Tôn CNC & Gạch Thảm Hoàng Gia", eye: [-8.5, 2.0, -1.0], target: [-11.5, 2.2, -2.5] },
+      { name: "6. Dãy 5 Cabin Combo Thiết Bị Vệ Sinh", eye: [8.5, 1.8, 3.2], target: [11.5, 1.8, 0] },
+      { name: "7. Cụm Kệ Lát Nền Terrazzo Tầng Thấp", eye: [5.8, 1.8, 3.0], target: [5.2, 0.8, 0.8] },
+      { name: "8. Toàn Cảnh Showroom Nhìn Từ Trên Cao", eye: [0, 16, 24], target: [0, 1.5, 0] }
+    ];
+
+    let currentTourIdx = 0;
+    let isTourActive = false;
+    let tourTween = null;
+
+    function lerpCamera(targetPos, targetLookAt, duration = 1200) {
+      const startPos = camera.position.clone();
+      const startTarget = controls.target.clone();
+      const endPos = new THREE.Vector3(...targetPos);
+      const endTarget = new THREE.Vector3(...targetLookAt);
+      const startTime = performance.now();
+
+      function animateTween(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = 0.5 - Math.cos(progress * Math.PI) / 2;
+
+        camera.position.lerpVectors(startPos, endPos, ease);
+        controls.target.lerpVectors(startTarget, endTarget, ease);
+        controls.update();
+
+        if (progress < 1) {
+          tourTween = requestAnimationFrame(animateTween);
+        }
+      }
+      if (tourTween) cancelAnimationFrame(tourTween);
+      tourTween = requestAnimationFrame(animateTween);
+    }
+
+    function goToTourStop(idx) {
+      currentTourIdx = (idx + tourStops.length) % tourStops.length;
+      const stop = tourStops[currentTourIdx];
+      document.getElementById('tour-stop-name').innerText = stop.name;
+      lerpCamera(stop.eye, stop.target, 1400);
+      showToast(`Điểm dừng: ${stop.name}`);
+    }
+
+    const tourHud = document.getElementById('tour-hud');
+    document.getElementById('btn-tour').addEventListener('click', () => {
+      isTourActive = !isTourActive;
+      document.getElementById('btn-tour').classList.toggle('active', isTourActive);
+      tourHud.classList.toggle('active', isTourActive);
+      if (isTourActive) goToTourStop(0);
+    });
+    document.getElementById('tour-next').addEventListener('click', () => goToTourStop(currentTourIdx + 1));
+    document.getElementById('tour-prev').addEventListener('click', () => goToTourStop(currentTourIdx - 1));
+    document.getElementById('tour-stop').addEventListener('click', () => {
+      isTourActive = false;
+      document.getElementById('btn-tour').classList.remove('active');
+      tourHud.classList.remove('active');
+    });
+
+    // Reset Camera
+    document.getElementById('btn-reset-cam').addEventListener('click', () => {
+      lerpCamera([0, 14, 24], [0, 1.6, 0], 1000);
+    });
+
+    // --- DAY / NIGHT LIGHTING TOGGLE ---
+    let isDay = true;
+    document.getElementById('btn-light').addEventListener('click', () => {
+      isDay = !isDay;
+      document.getElementById('btn-light').innerText = isDay ? "☀️ Chế Độ: Ban Ngày" : "🌙 Chế Độ: Ban Đêm";
+      if (isDay) {
+        ambientLight.intensity = 0.45;
+        sunLight.intensity = 1.15;
+        scene.background.setHex(0x0a0e17);
+        renderer.toneMappingExposure = 1.14;
+      } else {
+        ambientLight.intensity = 0.18;
+        sunLight.intensity = 0.25;
+        scene.background.setHex(0x03060c);
+        renderer.toneMappingExposure = 1.35;
+      }
+      showToast(isDay ? "Đã chuyển sang ánh sáng ban ngày tự nhiên" : "Đã bật chế độ ban đêm ánh vàng ấm áp");
+    });
+
+    // --- BLOOM GLOW TOGGLE ---
+    document.getElementById('btn-bloom').addEventListener('click', () => {
+      isBloomEnabled = !isBloomEnabled;
+      document.getElementById('btn-bloom').classList.toggle('active', isBloomEnabled);
+      showToast(isBloomEnabled ? "Đã bật hiệu ứng phát sáng quang học (Bloom)" : "Đã tắt hiệu ứng phát sáng");
+    });
+
+    // --- PLAN TOGGLE (PA1 vs PA2) ---
+    let currentPlan = 'pa2';
+    document.getElementById('btn-toggle-plan').addEventListener('click', () => {
+      if (currentPlan === 'pa2') {
+        currentPlan = 'pa1';
+        scene.remove(groupPA2);
+        scene.add(groupPA1);
+        document.getElementById('plan-label').innerText = "PA1 (Nguyên Bản 370.1M)";
+        showToast("Đã chuyển sang PA1 (4 cụm kệ lùa nguyên bản)");
+      } else {
+        currentPlan = 'pa2';
+        scene.remove(groupPA1);
+        scene.add(groupPA2);
+        document.getElementById('plan-label').innerText = "PA2 (Tối Ưu 274.3M)";
+        showToast("Đã chuyển sang PA2 (Tối ưu không gian & chi phí)");
+      }
+      syncBOQPlan(currentPlan);
+    });
+
+    // --- FIRST PERSON WALK MODE (WASD) ---
+    let isWalkMode = false;
+    const crosshair = document.getElementById('crosshair');
+    const moveState = { fwd: false, bwd: false, left: false, right: false };
+
+    document.getElementById('btn-walk').addEventListener('click', () => {
+      isWalkMode = !isWalkMode;
+      document.getElementById('btn-walk').classList.toggle('active', isWalkMode);
+      crosshair.style.display = isWalkMode ? 'block' : 'none';
+      if (isWalkMode) {
+        lerpCamera([0, 1.65, 8], [0, 1.65, 0], 800);
+        showToast("Chế độ đi dạo: Dùng W-A-S-D để di chuyển, rê chuột để nhìn");
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!isWalkMode) return;
+      if (e.code === 'KeyW') moveState.fwd = true;
+      if (e.code === 'KeyS') moveState.bwd = true;
+      if (e.code === 'KeyA') moveState.left = true;
+      if (e.code === 'KeyD') moveState.right = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (!isWalkMode) return;
+      if (e.code === 'KeyW') moveState.fwd = false;
+      if (e.code === 'KeyS') moveState.bwd = false;
+      if (e.code === 'KeyA') moveState.left = false;
+      if (e.code === 'KeyD') moveState.right = false;
+    });
+
+    function updateWalkMovement() {
+      if (!isWalkMode) return;
+      const speed = 0.12;
+      const dir = new THREE.Vector3();
+      camera.getWorldDirection(dir);
+      dir.y = 0;
+      dir.normalize();
+
+      const sideDir = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+
+      if (moveState.fwd) {
+        camera.position.addScaledVector(dir, speed);
+        controls.target.addScaledVector(dir, speed);
+      }
+      if (moveState.bwd) {
+        camera.position.addScaledVector(dir, -speed);
+        controls.target.addScaledVector(dir, -speed);
+      }
+      if (moveState.left) {
+        camera.position.addScaledVector(sideDir, -speed);
+        controls.target.addScaledVector(sideDir, -speed);
+      }
+      if (moveState.right) {
+        camera.position.addScaledVector(sideDir, speed);
+        controls.target.addScaledVector(sideDir, speed);
+      }
+
+      // Constrain within showroom boundaries
+      camera.position.x = Math.max(-W / 2 + 0.8, Math.min(W / 2 - 0.8, camera.position.x));
+      camera.position.z = Math.max(-D / 2 + 0.8, Math.min(D / 2 - 0.8, camera.position.z));
+      camera.position.y = 1.65;
+    }
+
+    // --- MODAL CONTROLS ---
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    document.getElementById('btn-open-cad').addEventListener('click', () => {
+      openModal('cad-modal');
+      drawCADBlueprint();
+    });
+    document.getElementById('btn-open-boq').addEventListener('click', () => {
+      openModal('boq-modal');
+      syncBOQPlan(currentPlan);
+    });
+    document.getElementById('btn-open-photos').addEventListener('click', () => {
+      openModal('photo-modal');
+      loadPhotoGrid();
+    });
+
+    document.querySelectorAll('.modal-close').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeModal(btn.getAttribute('data-close'));
+      });
+    });
+
+    // --- 2D CAD CANVAS BLUEPRINT GENERATOR ---
+    function drawCADBlueprint() {
+      const canvas = document.getElementById('cad-canvas');
+      const ctx = canvas.getContext('2d');
+      const cw = canvas.width, ch = canvas.height;
+
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Grid background
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < cw; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke();
+      }
+      for (let y = 0; y < ch; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
+      }
+
+      // Border & Title block
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(30, 30, cw - 60, ch - 60);
+
+      // Drawing scale
+      const originX = 140, originY = 120;
+      const scaleX = (cw - 280) / 24.0;
+      const scaleY = (ch - 240) / 16.0;
+
+      function toC(x, z) {
+        return [originX + (x + 12) * scaleX, originY + (z + 8) * scaleY];
+      }
+
+      // Outer Walls
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 4;
+      const [wX, wY] = toC(-12, -8);
+      ctx.strokeRect(wX, wY, 24 * scaleX, 16 * scaleY);
+
+      // Column Axes Lines
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
+      ctx.setLineDash([8, 8]);
+      ctx.lineWidth = 1.5;
+
+      // Axes 1 to 5
+      [-12, -6, 0, 6, 12].forEach((gx, idx) => {
+        const [px] = toC(gx, 0);
+        ctx.beginPath(); ctx.moveTo(px, 60); ctx.lineTo(px, ch - 60); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(`Trục ${idx + 1}`, px - 25, 50);
+      });
+
+      // Axes A, B, C
+      [-8, 0, 8].forEach((gz, idx) => {
+        const [, py] = toC(0, gz);
+        ctx.beginPath(); ctx.moveTo(60, py); ctx.lineTo(cw - 60, py); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(`Trục ${String.fromCharCode(65 + idx)}`, 65, py - 10);
+      });
+      ctx.setLineDash([]);
+
+      // Draw Showroom Furniture / Displays
+      function drawBox(x, z, w, d, label, color = '#38bdf8', fill = 'rgba(56, 189, 248, 0.15)') {
+        const [cx, cy] = toC(x - w / 2, z - d / 2);
+        ctx.fillStyle = fill;
+        ctx.fillRect(cx, cy, w * scaleX, d * scaleY);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx, cy, w * scaleX, d * scaleY);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, cx + (w * scaleX) / 2, cy + (d * scaleY) / 2 + 4);
+      }
+
+      // 1. Kệ 2 Tầng gạch sau
+      drawBox(0, -7.65, 22.15, 0.7, "KỆ 2 TẦNG GẠCH 22.15M (MỤC 1)", '#ef4444', 'rgba(239, 68, 68, 0.2)');
+
+      // 2. Kệ Tôn CNC
+      drawBox(-11.65, -2.5, 0.7, 17.0, "KỆ TÔN CNC 17M", '#f59e0b', 'rgba(245, 158, 11, 0.2)');
+
+      // 3. Cabin TBVS
+      drawBox(11.65, 0, 0.7, 10.65, "5 CABIN COMBO TBVS HẮT LED", '#10b981', 'rgba(16, 185, 129, 0.2)');
+
+      // 4. Bàn đảo chậu rửa
+      drawBox(0, 0, 1.6, 12.0, "BÀN ĐẢO CHẬU RỬA & SEN VÒI", '#eab308', 'rgba(234, 179, 8, 0.25)');
+
+      // 5. Quầy Lễ Tân
+      drawBox(-9.8, 4.5, 3.2, 1.2, "QUẦY LỄ TÂN & VIP", '#06b6d4', 'rgba(6, 182, 212, 0.25)');
+
+      // 6. Sliding Rack
+      drawBox(0, -3.2, 1.35, 5.2, "KỆ LÙA 6 RAY TRUNG TÂM", '#a855f7', 'rgba(168, 85, 247, 0.25)');
+
+      // 7. Kệ Lát Nền
+      drawBox(5.6, 1.8, 6.0, 1.2, "KỆ LÁT NỀN TẦNG THẤP", '#3b82f6', 'rgba(59, 130, 246, 0.25)');
+
+      // Title Box
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText("MẶT BẰNG ĐỊNH VỊ BỐ TRÍ THIẾT BỊ SHOWROOM TRƯỜNG VÂN (24.0M x 16.0M)", 60, 85);
+    }
+
+    // --- BOQ DATA & SYNC ---
+    const boqData = {
+      pa1: [
+        { stt: 1, name: "Kệ 2 Tầng gạch ốp lát (Mặt sau)", spec: "Dài 22.15m x Cao 3.6m", unit: "m²", qty: 79.74, price: 700000, total: 55818000 },
+        { stt: 2, name: "Kệ Thiết Bị Vệ Sinh + Combo hắt LED", spec: "Dài 10.65m x Cao 3.3m", unit: "m²", qty: 35.145, price: 850000, total: 29873250 },
+        { stt: 3, name: "Kệ Tôn CNC treo gạch 1 mặt", spec: "Dài 17.0m x Cao 4.08m", unit: "m²", qty: 69.36, price: 650000, total: 45084000 },
+        { stt: 4, name: "Kệ Bồn Cầu 2 mặt", spec: "Dài 6.5m x Rộng 0.9m", unit: "Bộ", qty: 1, price: 21000000, total: 21000000 },
+        { stt: 5, name: "Kệ Chậu Rửa Chén 4 tầng có bánh xe", spec: "Dài 7.2m x Rộng 0.75m", unit: "Bộ", qty: 2, price: 25000000, total: 50000000 },
+        { stt: 6, name: "Kệ Lá Kiếng Cường Lực xoay 180°", spec: "12 Lá x Cao 1.25m x Dài 2.5m", unit: "Cụm", qty: 1, price: 35000000, total: 35000000 },
+        { stt: 7, name: "Kệ Lá Lùa 2 mặt 6 ray (4 Cụm lớn)", spec: "4 Cụm x 18 Lá = 72 Lá lùa", unit: "Cụm", qty: 4, price: 33342500, total: 133370000 },
+        { stt: 8, name: "Quầy Lễ Tân VIP & Backdrop nan gỗ", spec: "Dài 3.2m x Rộng 1.0m", unit: "Bộ", qty: 1, price: 18500000, total: 18500000 }
+      ],
+      pa2: [
+        { stt: 1, name: "Kệ 2 Tầng gạch ốp lát (Mặt sau)", spec: "Dài 22.15m x Cao 3.6m", unit: "m²", qty: 79.74, price: 700000, total: 55818000 },
+        { stt: 2, name: "Kệ Thiết Bị Vệ Sinh + Combo hắt LED", spec: "Dài 10.65m x Cao 3.3m", unit: "m²", qty: 35.145, price: 850000, total: 29873250 },
+        { stt: 3, name: "Kệ Tôn CNC treo gạch 1 mặt", spec: "Dài 17.0m x Cao 4.08m", unit: "m²", qty: 69.36, price: 650000, total: 45084000 },
+        { stt: 4, name: "Bàn Đảo Chậu Rửa Chén & Sen Vòi Inox", spec: "Dài 12.0m x Rộng 1.6m x Cao 0.86m", unit: "Bộ", qty: 1, price: 36000000, total: 36000000 },
+        { stt: 5, name: "Kệ Lá Kiếng Xoay (Hãng tài trợ)", spec: "12 Lá x Kính 10ly cường lực", unit: "Cụm", qty: 1, price: 0, total: 0 },
+        { stt: 6, name: "Cụm Kệ Lát Nền Terrazzo Tầng Thấp", spec: "Góc nghiêng 45° công thái học", unit: "Cụm", qty: 1, price: 15000000, total: 15000000 },
+        { stt: 7, name: "Kệ Lá Lùa 6 Ray Trung Tâm (1 Cụm mẫu)", spec: "1 Cụm lớn 6 ray x 18 lá lùa", unit: "Cụm", qty: 1, price: 74070000, total: 74070000 },
+        { stt: 8, name: "Quầy Lễ Tân VIP & Backdrop nan gỗ", spec: "Dài 3.2m x Rộng 1.0m", unit: "Bộ", qty: 1, price: 18500000, total: 18500000 }
+      ]
+    };
+
+    function syncBOQPlan(planKey) {
+      const select = document.getElementById('boq-plan-select');
+      select.value = planKey;
+      const list = boqData[planKey] || boqData.pa2;
+      const tbody = document.getElementById('boq-tbody');
+      tbody.innerHTML = '';
+
+      let subtotal = 0;
+      list.forEach(item => {
+        subtotal += item.total;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.stt}</td>
+          <td style="font-weight:600; color:#fff;">${item.name}</td>
+          <td>${item.spec}</td>
+          <td>${item.unit}</td>
+          <td>${item.qty}</td>
+          <td>${item.price.toLocaleString('vi-VN')} đ</td>
+          <td style="font-weight:700; color:#38bdf8;">${item.total.toLocaleString('vi-VN')} đ</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const totalRow = document.createElement('tr');
+      totalRow.className = 'boq-total-row';
+      totalRow.innerHTML = `
+        <td colspan="6" style="text-align:right;">TỔNG GIÁ TRỊ TRƯỚC THUẾ:</td>
+        <td>${subtotal.toLocaleString('vi-VN')} đ</td>
+      `;
+      tbody.appendChild(totalRow);
+
+      const savingBadge = document.getElementById('boq-saving-badge');
+      if (planKey === 'pa2') {
+        savingBadge.innerText = "Tiết kiệm 95.800.000 đ so với PA1 (Mở rộng hành lang lên 2.2m)";
+        savingBadge.style.color = "#4ade80";
+      } else {
+        savingBadge.innerText = "Nguyên bản báo giá Phú Quý An Nhiên (4 Cụm Kệ Lùa)";
+        savingBadge.style.color = "#f59e0b";
+      }
+    }
+
+    document.getElementById('boq-plan-select').addEventListener('change', (e) => {
+      syncBOQPlan(e.target.value);
+    });
+
+    // --- ORIGINAL PHOTO MODAL POPULATION ---
+    function loadPhotoGrid() {
+      const grid = document.getElementById('photo-grid-container');
+      grid.innerHTML = '';
+      const photoItems = [
+        { url: "1795878371342_357347578284817430_g3223927887752617054_f3d7f11e3adcdc03d5c30c2ca71eefc2.jpg", title: "Phối cảnh chính: Đảo chậu rửa chén, kệ lùa gạch & dãy combo TBVS" },
+        { url: "1795791218398_7255986993629174609_g3223927887752617054_3f0ba56756eced4f893127676ea0051f.jpg", title: "Phối cảnh sảnh đón: Quầy lễ tân vách lam gỗ & bàn tư vấn VIP" },
+        { url: "1795791218386_7255986993629174609_g3223927887752617054_b13d9a69064fada335172f27b6174522.jpg", title: "Phối cảnh tổng thể: Kệ tầng thấp terrazzo & hệ thống chiếu sáng trần" },
+        { url: "1795791218395_7255986993629174609_g3223927887752617054_634ba60a0bacd18c52a95298c5eebdb1.jpg", title: "Cận cảnh: Cột ốp đá đen chỉ vàng & cụm kệ lùa gạch cao cấp" }
+      ];
+
+      photoItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'photo-item';
+        div.innerHTML = `
+          <img src="${item.url}" alt="${item.title}">
+          <p>${item.title}</p>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    // --- ANIMATION RENDER LOOP ---
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (composer) composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      updateSlidingPanels();
+      updateWalkMovement();
+
+      if (composer && isBloomEnabled) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
+    }
+
+    animate();
+    console.log("Ultra-Realistic Showroom 3D initialized successfully.");
+  })();
+  </script>
+</body>
+</html>
