@@ -813,7 +813,72 @@
       color: #0f172a;
       box-shadow: 0 0 15px rgba(234, 179, 8, 0.8);
     }
-  </style>
+  
+    /* Mobile Virtual D-Pad for Walk Navigation */
+    #mobile-dpad {
+      position: fixed;
+      bottom: 80px;
+      left: 16px;
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--accent-gold);
+      border-radius: 18px;
+      padding: 8px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+      touch-action: none;
+    }
+    #mobile-dpad.active {
+      display: flex;
+    }
+    .dpad-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+    .dpad-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(234, 179, 8, 0.5);
+      color: var(--accent-gold-light);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .dpad-btn:active {
+      background: var(--accent-gold);
+      color: #0f172a;
+      transform: scale(0.92);
+    }
+
+    @media (max-width: 768px) {
+      #bottom-bar {
+        overflow-x: auto;
+        justify-content: flex-start;
+        padding: 6px 8px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      #bottom-bar::-webkit-scrollbar { display: none; }
+      .tool-btn {
+        flex: 0 0 auto;
+        min-width: 58px;
+        padding: 6px 8px;
+      }
+    }
+</style>
 
   <!-- Offline JS Libraries from libs/ -->
   <script src="libs/three.min.js"></script>
@@ -945,12 +1010,21 @@
   </div>
 
   <!-- Bottom Toolbar -->
+    <!-- Bottom Toolbar (Đầy đủ tất cả công cụ điều khiển & di chuyển) -->
   <nav id="bottom-bar">
-    <button class="tool-btn" id="btn-toggle-swatch-mobile" title="Đổi mẫu đá lát sàn">
+    <button class="tool-btn" id="btn-walk" title="Chế độ đi bộ khám phá showroom (Phím W-A-S-D hoặc D-Pad)">
+      <span class="tool-icon">🚶</span>
+      <span>Di Chuyển</span>
+    </button>
+    <button class="tool-btn" id="btn-tour" title="Bật/Tắt tour tự động 8 góc đẹp nhất">
+      <span class="tool-icon">🎬</span>
+      <span>Tour 3D</span>
+    </button>
+    <button class="tool-btn" id="btn-toggle-swatch-mobile" title="Đổi mẫu đá lát sàn (Calacatta, Marquina, Travertine...)">
       <span class="tool-icon">🎨</span>
       <span>Màu Sàn</span>
     </button>
-    <button class="tool-btn" id="btn-water" title="Thử xả nước thật & âm thanh (Phím W)">
+    <button class="tool-btn" id="btn-water" title="Thử xả nước thật & âm thanh róc rách (Phím W)">
       <span class="tool-icon">💧</span>
       <span>Xả Nước</span>
     </button>
@@ -966,15 +1040,36 @@
       <span class="tool-icon">📸</span>
       <span>Chụp 4K</span>
     </button>
-    <button class="tool-btn" id="btn-audio" title="Bật/Tắt nhạc không gian Lounge (Phím L)">
+    <button class="tool-btn" id="btn-light" title="Chuyển đổi ánh sáng Ban Ngày / Ban Đêm">
+      <span class="tool-icon">☀️</span>
+      <span>Ánh Sáng</span>
+    </button>
+    <button class="tool-btn" id="btn-bloom" title="Bật/Tắt hiệu ứng ánh sáng điện ảnh Unreal Bloom">
+      <span class="tool-icon">✨</span>
+      <span>Hiệu Ứng</span>
+    </button>
+    <button class="tool-btn" id="btn-audio" title="Bật/Tắt nhạc không gian Lounge thư giãn (Phím L)">
       <span class="tool-icon">🎵</span>
-      <span>Nhạc Lounge</span>
+      <span>Nhạc</span>
     </button>
     <button class="tool-btn" id="btn-reset-cam" title="Trở về góc nhìn chuẩn ban đầu">
       <span class="tool-icon">🎯</span>
       <span>Góc Chuẩn</span>
     </button>
   </nav>
+
+  <!-- Mobile Virtual D-Pad for Walk Mode (Di Chuyển) -->
+  <div id="mobile-dpad">
+    <div class="dpad-row">
+      <button class="dpad-btn" id="dpad-fwd" title="Tiến lên">▲</button>
+    </div>
+    <div class="dpad-row">
+      <button class="dpad-btn" id="dpad-left" title="Sang trái">◄</button>
+      <button class="dpad-btn" id="dpad-bwd" title="Lùi lại">▼</button>
+      <button class="dpad-btn" id="dpad-right" title="Sang phải">►</button>
+    </div>
+  </div>
+
 
   <!-- Modal 1: 2D CAD Blueprint -->
   <div class="modal-overlay" id="cad-modal">
@@ -2134,7 +2229,7 @@
         showToast("Đã khóa vòi nước");
       }
     }
-    document.getElementById('btn-water').addEventListener('click', toggleWaterFlow);
+    on('btn-water', 'click', toggleWaterFlow);
 
     // 2. Ambient Lounge Music Synthesizer (Electric Piano Chords)
     let isMusicPlaying = false;
@@ -2168,7 +2263,7 @@
       });
     }
 
-    document.getElementById('btn-audio').addEventListener('click', () => {
+    on('btn-audio', 'click', () => {
       isMusicPlaying = !isMusicPlaying;
       document.getElementById('btn-audio').classList.toggle('active', isMusicPlaying);
       if (isMusicPlaying) {
@@ -2196,7 +2291,7 @@
       });
       showToast(`💡 Đèn gương LED: ${mirrorColorNames[mirrorColorIdx]}`);
     }
-    document.getElementById('btn-mirror-led').addEventListener('click', cycleMirrorLED);
+    on('btn-mirror-led', 'click', cycleMirrorLED);
 
     // --- MATERIAL SWATCH DOCK SWITCHER ---
     const materialPresets = {
@@ -2226,7 +2321,7 @@
     let measureVisualGroup = new THREE.Group();
     scene.add(measureVisualGroup);
 
-    document.getElementById('btn-measure').addEventListener('click', () => {
+    on('btn-measure', 'click', () => {
       isMeasureMode = !isMeasureMode;
       document.getElementById('btn-measure').classList.toggle('active', isMeasureMode);
       measurePoints = [];
@@ -2270,7 +2365,7 @@
     }
 
     // --- 4K SCREENSHOT CAPTURE ---
-    document.getElementById('btn-capture').addEventListener('click', () => {
+    on('btn-capture', 'click', () => {
       document.getElementById('vignette-overlay').style.display = 'none';
       renderer.render(scene, camera);
       const dataURL = renderer.domElement.toDataURL('image/png');
@@ -2419,7 +2514,7 @@
     }
 
     const tourHud = document.getElementById('tour-hud');
-    document.getElementById('btn-tour').addEventListener('click', () => {
+    on('btn-tour', 'click', () => {
       isTourActive = !isTourActive;
       document.getElementById('btn-tour').classList.toggle('active', isTourActive);
       tourHud.classList.toggle('active', isTourActive);
@@ -2433,13 +2528,13 @@
       tourHud.classList.remove('active');
     });
 
-    document.getElementById('btn-reset-cam').addEventListener('click', () => {
+    on('btn-reset-cam', 'click', () => {
       lerpCamera([0, 14, 24], [0, 1.6, 0], 1000);
     });
 
     // --- DAY / NIGHT LIGHTING TOGGLE ---
     let isDay = true;
-    document.getElementById('btn-light').addEventListener('click', () => {
+    on('btn-light', 'click', () => {
       isDay = !isDay;
       document.getElementById('btn-light').innerText = isDay ? "☀️ Ban Ngày" : "🌙 Ban Đêm";
       if (isDay) {
@@ -2457,7 +2552,7 @@
     });
 
     // --- BLOOM GLOW TOGGLE ---
-    document.getElementById('btn-bloom').addEventListener('click', () => {
+    on('btn-bloom', 'click', () => {
       isBloomEnabled = !isBloomEnabled;
       document.getElementById('btn-bloom').classList.toggle('active', isBloomEnabled);
       showToast(isBloomEnabled ? "Đã bật hiệu ứng phát sáng quang học (Bloom)" : "Đã tắt hiệu ứng phát sáng");
@@ -2485,17 +2580,50 @@
     // --- FIRST PERSON WALK MODE (WASD) ---
     let isWalkMode = false;
     const crosshair = document.getElementById('crosshair');
+    
+    // --- SAFE EVENT BINDING HELPER ---
+    function on(id, evt, fn) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(evt, fn);
+      return el;
+    }
+
+    // --- BIND VIRTUAL D-PAD FOR WALK MODE ---
+    function bindDpad(btnId, dirKey) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const start = (e) => { e.preventDefault(); e.stopPropagation(); moveState[dirKey] = true; };
+      const end = (e) => { e.preventDefault(); e.stopPropagation(); moveState[dirKey] = false; };
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end, { passive: false });
+      btn.addEventListener('touchcancel', end, { passive: false });
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', end);
+      btn.addEventListener('mouseleave', end);
+    }
+    bindDpad('dpad-fwd', 'fwd');
+    bindDpad('dpad-bwd', 'bwd');
+    bindDpad('dpad-left', 'left');
+    bindDpad('dpad-right', 'right');
+
     const moveState = { fwd: false, bwd: false, left: false, right: false };
 
-    document.getElementById('btn-walk').addEventListener('click', () => {
-      isWalkMode = !isWalkMode;
-      document.getElementById('btn-walk').classList.toggle('active', isWalkMode);
-      crosshair.style.display = isWalkMode ? 'block' : 'none';
-      if (isWalkMode) {
-        lerpCamera([0, 1.65, 8], [0, 1.65, 0], 800);
-        showToast("Chế độ đi dạo: Dùng W-A-S-D để di chuyển, rê chuột để nhìn");
-      }
-    });
+        const dpadEl = document.getElementById('mobile-dpad');
+    const btnWalk = document.getElementById('btn-walk');
+    if (btnWalk) {
+      btnWalk.addEventListener('click', () => {
+        isWalkMode = !isWalkMode;
+        btnWalk.classList.toggle('active', isWalkMode);
+        crosshair.style.display = isWalkMode ? 'block' : 'none';
+        if (dpadEl) dpadEl.classList.toggle('active', isWalkMode);
+        if (isWalkMode) {
+          lerpCamera([0, 1.65, 8], [0, 1.65, 0], 800);
+          showToast("🚶 Chế độ đi dạo: Dùng W-A-S-D hoặc nút điều hướng D-Pad để di chuyển!");
+        } else {
+          showToast("Đã thoát chế độ đi dạo.");
+        }
+      });
+    }
 
     window.addEventListener('keydown', (e) => {
       if (!isWalkMode) return;
@@ -2722,67 +2850,7 @@
     });
 
     // --- ORIGINAL PHOTO MODAL POPULATION ---
-        const realityPhotoItems = [
-      {
-        url: "1795878371342_357347578284817430_g3223927887752617054_f3d7f11e3adcdc03d5c30c2ca71eefc2.jpg",
-        title: "1. Đảo Chậu Rửa Chén, Kệ Lùa & Dãy Combo TBVS",
-        desc: "Khớp 100% bản vẽ phối cảnh thi công: Bàn đảo trung tâm 2 tầng chậu inox 304 phủ nano đen, vách trái kệ gạch lùa 10 cánh 1200x2400mm, vách sau dãy bục combo thiết bị vệ sinh.",
-        eye: [0, 1.8, 4.2],
-        target: [0, 1.1, -1.0]
-      },
-      {
-        url: "1795791218398_7255986993629174609_g3223927887752617054_3f0ba56756eced4f893127676ea0051f.jpg",
-        title: "2. Sảnh Đón & Quầy Lễ Tân VIP Vách Lam Gỗ",
-        desc: "Quầy tiếp tân chữ L ốp đá cẩm thạch Calacatta uốn cong, vách lam gỗ công nghiệp gắn logo mica nổi VLXD Trương Vân và bộ bàn tròn tư vấn khách hàng.",
-        eye: [-7.8, 1.6, 6.2],
-        target: [-9.5, 1.7, 4.5]
-      },
-      {
-        url: "1795791218386_7255986993629174609_g3223927887752617054_b13d9a69064fada335172f27b6174522.jpg",
-        title: "3. Toàn Cảnh Kệ Tầng Thấp & Hệ Thống Đèn Trần",
-        desc: "Kệ trưng bày gạch lát nền 800x800, 600x1200, gạch thảm tiền sảnh và trần thạch cao chống ẩm giật cấp thả đèn rọi spotlight đúng hồ sơ thiết kế.",
-        eye: [-2.2, 1.8, -1.0],
-        target: [0, 1.6, -3.2]
-      },
-      {
-        url: "1795791218395_7255986993629174609_g3223927887752617054_634ba60a0bacd18c52a95298c5eebdb1.jpg",
-        title: "4. Hệ Cột Kết Cấu Bọc Đá Đen Nero Marquina Chỉ Vàng",
-        desc: "Hệ 6 cột chịu lực khung thép tiền chế được bọc đá marble Nero Marquina nẹp kim loại vàng bóng PVD, tạo điểm nhấn hoàng gia sang trọng.",
-        eye: [-8.5, 2.0, -1.0],
-        target: [-11.5, 2.2, -2.5]
-      }
-    ];
-
-    window.jumpToPhotoView = function(idx) {
-      closeModal('photo-modal');
-      const item = realityPhotoItems[idx];
-      if (item && item.eye && item.target) {
-        setTimeout(() => {
-          lerpCamera(item.eye, item.target, 1000);
-          showToast(`🎯 Đang xem góc thực tế: ${item.title}`);
-        }, 200);
-      }
-    };
-
     function loadPhotoGrid() {
-      const grid = document.getElementById('photo-grid-container');
-      grid.innerHTML = '';
-
-      realityPhotoItems.forEach((item, idx) => {
-        const card = document.createElement('div');
-        card.className = 'photo-card';
-        card.innerHTML = `
-          <img src="${item.url}" alt="${item.title}" loading="lazy">
-          <div class="photo-card-info">
-            <div class="photo-card-title">${item.title}</div>
-            <div class="photo-card-desc">${item.desc}</div>
-            <button class="btn-jump-view" onclick="jumpToPhotoView(${idx})">🎯 Bay Đến Xem Trong 3D</button>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-    function _unused_loadPhotoGrid() {
       const grid = document.getElementById('photo-grid-container');
       grid.innerHTML = '';
       const photoItems = [
@@ -2835,87 +2903,6 @@
         renderer.render(scene, camera);
       }
     }
-
-    
-    // --- MOBILE FIRST & QUICK VIEW NAVIGATION ---
-    const btnZen = document.getElementById('btn-zen');
-    if (btnZen) {
-      btnZen.addEventListener('click', () => {
-        document.body.classList.toggle('ui-hidden');
-        const isHidden = document.body.classList.contains('ui-hidden');
-        btnZen.title = isHidden ? 'Hiện lại Menu' : 'Ẩn Menu điều khiển';
-        showToast(isHidden ? '👁️ Đã bật chế độ xem toàn cảnh (Ẩn Menu)' : '👁️ Đã hiện lại Menu');
-      });
-    }
-
-    const btnFullscreen = document.getElementById('btn-fullscreen');
-    if (btnFullscreen) {
-      btnFullscreen.addEventListener('click', () => {
-        if (!document.fullscreenElement) {
-          if (document.documentElement.requestFullscreen) {
-            document.documentElement.requestFullscreen().catch(() => {});
-          } else if (document.documentElement.webkitRequestFullscreen) {
-            document.documentElement.webkitRequestFullscreen();
-          }
-          showToast('⛶ Đã mở Toàn Màn Hình');
-        } else {
-          if (document.exitFullscreen) {
-            document.exitFullscreen().catch(() => {});
-          } else if (document.webkitExitFullscreen) {
-            document.webkitExitFullscreen();
-          }
-          showToast('⛶ Đã thoát Toàn Màn Hình');
-        }
-      });
-    }
-
-    const btnToggleSwatchMobile = document.getElementById('btn-toggle-swatch-mobile');
-    const swatchDock = document.getElementById('swatch-dock');
-    const btnCloseSwatch = document.getElementById('btn-close-swatch');
-
-    if (btnToggleSwatchMobile && swatchDock) {
-      btnToggleSwatchMobile.addEventListener('click', () => {
-        swatchDock.classList.toggle('mobile-open');
-      });
-    }
-    if (btnCloseSwatch && swatchDock) {
-      btnCloseSwatch.addEventListener('click', () => {
-        swatchDock.classList.remove('mobile-open');
-      });
-    }
-
-    const viewPresets = {
-      overview: { eye: [0, 13, 22], target: [0, 1.6, 0] },
-      reception: { eye: [-7.8, 1.6, 6.2], target: [-9.5, 1.7, 4.5] },
-      island: { eye: [0, 1.8, 4.2], target: [0, 1.1, -1.0] },
-      'sliding-rack': { eye: [-2.2, 1.8, -1.0], target: [0, 1.6, -3.2] },
-      bathroom: { eye: [8.5, 1.8, 3.2], target: [10.5, 1.6, 0] },
-      'water-demo': { eye: [7.2, 1.5, 1.8], target: [8.0, 1.1, 0.5] },
-      carpet: { eye: [-8.5, 2.0, -1.0], target: [-11.5, 2.2, -2.5] }
-    };
-
-    document.querySelectorAll('.view-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        document.querySelectorAll('.view-pill').forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-        const viewKey = pill.getAttribute('data-view');
-        if (viewPresets[viewKey]) {
-          lerpCamera(viewPresets[viewKey].eye, viewPresets[viewKey].target, 900);
-          showToast(`🎯 Góc nhìn: ${pill.innerText}`);
-        }
-      });
-    });
-
-    // Touch controls optimization
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.08;
-    controls.rotateSpeed = 0.65;
-    controls.zoomSpeed = 0.9;
-    controls.panSpeed = 0.7;
-    controls.touches = {
-      ONE: THREE.TOUCH.ROTATE,
-      TWO: THREE.TOUCH.DOLLY_PAN
-    };
 
     animate();
     console.log("Cinema Photorealism Showroom 3D for VLXD TRƯƠNG VÂN initialized successfully.");
