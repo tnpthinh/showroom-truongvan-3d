@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Showroom VLXD & TBVS Trường Vân - Phim Trường 3D Siêu Chân Thực</title>
+  <title>Showroom VLXD & TBVS Trường Vân - Phim Trường 3D Đỉnh Cao Siêu Thực</title>
   <style>
     :root {
-      --bg-glass: rgba(13, 19, 33, 0.82);
-      --bg-glass-card: rgba(18, 26, 44, 0.9);
-      --border-glass: rgba(226, 180, 80, 0.35);
+      --bg-glass: rgba(11, 17, 30, 0.85);
+      --bg-glass-card: rgba(15, 23, 42, 0.92);
+      --border-glass: rgba(234, 179, 8, 0.35);
       --accent-gold: #f59e0b;
       --accent-gold-light: #fbbf24;
       --accent-red: #ef4444;
@@ -20,7 +20,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: #070a10;
+      background: #060911;
       color: var(--text-main);
       overflow: hidden;
       width: 100vw;
@@ -45,7 +45,7 @@
       height: 100%;
       pointer-events: none;
       z-index: 2;
-      background: radial-gradient(circle at center, transparent 55%, rgba(4, 7, 13, 0.42) 82%, rgba(2, 4, 8, 0.75) 100%);
+      background: radial-gradient(circle at center, transparent 52%, rgba(4, 7, 13, 0.45) 80%, rgba(2, 4, 8, 0.8) 100%);
     }
 
     /* Top Navigation Header */
@@ -211,9 +211,7 @@
     }
     .btn-close-info:hover { color: #fff; }
 
-    .info-row {
-      margin-bottom: 12px;
-    }
+    .info-row { margin-bottom: 12px; }
     .info-label {
       font-size: 11px;
       color: var(--text-muted);
@@ -301,10 +299,7 @@
       font-weight: 700;
       color: var(--accent-gold-light);
     }
-    .tour-controls {
-      display: flex;
-      gap: 8px;
-    }
+    .tour-controls { display: flex; gap: 8px; }
     .tour-ctrl-btn {
       background: rgba(255,255,255,0.1);
       border: none;
@@ -465,7 +460,7 @@
       top: 20px;
       left: 50%;
       transform: translateX(-50%) translateY(-100px);
-      background: rgba(16, 185, 129, 0.9);
+      background: rgba(16, 185, 129, 0.95);
       backdrop-filter: blur(12px);
       color: #fff;
       padding: 10px 22px;
@@ -686,16 +681,15 @@
   </div>
 
 
-  <!-- 3D WebGL Cinema Engine Script -->
+  <!-- 3D WebGL Cinema Photorealism Engine -->
   <script>
   (function() {
     "use strict";
 
-    // --- Scene & Renderer Configuration ---
+    // --- Scene & Camera Setup ---
     const container = document.getElementById('webgl-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a0e17);
-    scene.fog = new THREE.FogExp2(0x0a0e17, 0.012);
+    scene.background = new THREE.Color(0x0c111c); // Luxury architectural ambient tone
 
     const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.15, 260);
     camera.position.set(0, 14, 24);
@@ -711,7 +705,7 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.14;
+    renderer.toneMappingExposure = 1.18; // Crisp, luminous showroom exposure
     container.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -727,7 +721,7 @@
     const interactiveObjects = [];
     const interactiveSlidingPanels = [];
 
-    // --- High-End Cinematic Post-Processing ---
+    // --- Post-Processing: Cinema Bloom Pipeline ---
     let composer, bloomPass;
     let isBloomEnabled = true;
 
@@ -735,19 +729,19 @@
       const renderScene = new THREE.RenderPass(scene, camera);
       bloomPass = new THREE.UnrealBloomPass(
         new THREE.Vector2(window.innerWidth, window.innerHeight),
-        0.48, // strength
-        0.32, // radius
-        0.78  // threshold
+        0.44, // Soft optical bloom strength
+        0.35, // radius
+        0.75  // threshold for lights, mirrors, gold
       );
       composer = new THREE.EffectComposer(renderer);
       composer.addPass(renderScene);
       composer.addPass(bloomPass);
     } catch (e) {
-      console.warn("Postprocessing initialization skipped:", e);
+      console.warn("Postprocessing skipped:", e);
       composer = null;
     }
 
-    // --- Texture Loader with Anisotropy Filtering ---
+    // --- Texture Loader with Maximum Anisotropic Filtering ---
     const texLoader = new THREE.TextureLoader();
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
@@ -765,7 +759,7 @@
       return tex;
     }
 
-    // Load authentic photographic textures cropped directly from 2560x1440 project renders
+    // Authentic Photographic Textures
     const texFloorCalacatta = loadPBRTexture('textures/san_calacatta_real.jpg', 6, 4);
     const texColMarquina = loadPBRTexture('textures/cot_marquina_gold.jpg', 1, 2);
     const texWoodSlats = loadPBRTexture('textures/vach_lam_go.jpg', 3, 1);
@@ -773,8 +767,6 @@
     const texCeilingGrid = loadPBRTexture('textures/tran_thach_cao_600x600.jpg', 8, 5);
     const texRoyalCarpet = loadPBRTexture('textures/gach_tham_hoang_gia.jpg', 1, 1);
     const texFloorSamples = loadPBRTexture('textures/ke_gach_san_mau.jpg', 2, 1);
-    const texIslandSinks = loadPBRTexture('textures/dao_chau_chen_real.jpg', 1, 1);
-    const texSanitaryRow = loadPBRTexture('textures/day_tbvs_real.jpg', 1, 1);
     const texSlabCalacatta = loadPBRTexture('textures/slab_calacatta.jpg', 1, 1);
     const texSlabEmperador = loadPBRTexture('textures/slab_emperador.jpg', 1, 1);
     const texSlabTravertine = loadPBRTexture('textures/slab_travertine.jpg', 1, 1);
@@ -782,7 +774,36 @@
     const texRackHeader = loadPBRTexture('textures/rack_header_truongvan.jpg', 1, 1);
     const texSmallRackHeader = loadPBRTexture('textures/small_rack_header.jpg', 1, 1);
 
-    // --- Environment Map & Image-Based Lighting (IBL) Generator ---
+    // Procedural Contact Shadow Texture for Ambient Occlusion
+    function createContactShadowTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128; canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      grad.addColorStop(0, 'rgba(0,0,0,0.72)');
+      grad.addColorStop(0.45, 'rgba(0,0,0,0.32)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 128);
+      const tex = new THREE.CanvasTexture(canvas);
+      return tex;
+    }
+    const contactShadowTex = createContactShadowTexture();
+
+    function addContactShadow(x, z, width, depth, opacity = 0.65) {
+      const shadowMat = new THREE.MeshBasicMaterial({
+        map: contactShadowTex,
+        transparent: true,
+        opacity: opacity,
+        depthWrite: false
+      });
+      const shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), shadowMat);
+      shadowMesh.rotation.x = -Math.PI / 2;
+      shadowMesh.position.set(x, 0.02, z);
+      scene.add(shadowMesh);
+    }
+
+    // --- Image-Based Lighting (IBL) Environment ---
     try {
       const pmremGenerator = new THREE.PMREMGenerator(renderer);
       pmremGenerator.compileEquirectangularShader();
@@ -791,23 +812,17 @@
       // Soft architectural interior ambient lighting box
       const envBox = new THREE.Mesh(
         new THREE.BoxGeometry(40, 20, 40),
-        new THREE.MeshBasicMaterial({ color: 0x182030, side: THREE.BackSide })
+        new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.BackSide })
       );
       envScene.add(envBox);
 
       // Studio light panels simulating ceiling downlights
-      const panel1 = new THREE.Mesh(
-        new THREE.PlaneGeometry(16, 6),
-        new THREE.MeshBasicMaterial({ color: 0xfffbee })
-      );
+      const panel1 = new THREE.Mesh(new THREE.PlaneGeometry(16, 6), new THREE.MeshBasicMaterial({ color: 0xfffbee }));
       panel1.position.set(0, 9.8, 0);
       panel1.rotation.x = Math.PI / 2;
       envScene.add(panel1);
 
-      const panel2 = new THREE.Mesh(
-        new THREE.PlaneGeometry(8, 4),
-        new THREE.MeshBasicMaterial({ color: 0xffe8c8 })
-      );
+      const panel2 = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), new THREE.MeshBasicMaterial({ color: 0xffe8c8 }));
       panel2.position.set(8, 8, 4);
       panel2.rotation.x = Math.PI / 2;
       envScene.add(panel2);
@@ -815,40 +830,31 @@
       const envMap = pmremGenerator.fromScene(envScene);
       scene.environment = envMap.texture;
     } catch (e) {
-      console.warn("IBL Environment generator error:", e);
+      console.warn("IBL Environment error:", e);
     }
 
-    // --- Physically Based Materials (PBR) ---
-    const floorMat = new THREE.MeshPhysicalMaterial({
-      map: texFloorCalacatta,
-      roughness: 0.08,
-      metalness: 0.08,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.08,
-      reflectivity: 0.85
-    });
-
+    // --- Physically Based Materials ---
     const pillarMat = new THREE.MeshStandardMaterial({
       map: texColMarquina,
-      roughness: 0.14,
+      roughness: 0.12,
       metalness: 0.18
     });
 
     const goldMat = new THREE.MeshStandardMaterial({
       color: 0xdfab34,
       metalness: 0.95,
-      roughness: 0.18
+      roughness: 0.16
     });
 
     const chromeMat = new THREE.MeshStandardMaterial({
       color: 0xe8edf2,
       metalness: 0.98,
-      roughness: 0.06
+      roughness: 0.05
     });
 
     const stainlessSteelMat = new THREE.MeshStandardMaterial({
       color: 0xd8dde3,
-      metalness: 0.92,
+      metalness: 0.94,
       roughness: 0.18
     });
 
@@ -913,10 +919,10 @@
     });
 
     // --- Dynamic Architectural Lighting ---
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+    const ambientLight = new THREE.AmbientLight(0xfff8ee, 0.72); // Bright, luminous showroom daylight
     scene.add(ambientLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfffaed, 1.15);
+    const sunLight = new THREE.DirectionalLight(0xfffaed, 1.25);
     sunLight.position.set(12, 18, 16);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
@@ -931,7 +937,7 @@
     scene.add(sunLight);
 
     const spotlights = [];
-    function addSpotlight(x, y, z, tx, ty, tz, color = 0xffe6b3, intensity = 2.4, angle = Math.PI / 4.5) {
+    function addSpotlight(x, y, z, tx, ty, tz, color = 0xffe6b3, intensity = 2.6, angle = Math.PI / 4.5) {
       const spot = new THREE.SpotLight(color, intensity, 18, angle, 0.38, 1.2);
       spot.position.set(x, y, z);
       const target = new THREE.Object3D();
@@ -943,30 +949,88 @@
       return spot;
     }
 
-    // Spotlights for key focus zones
     for (let x = -8; x <= 8; x += 4) {
-      addSpotlight(x, 4.0, 4, x, 0, 4, 0xffeedd, 1.9);
-      addSpotlight(x, 4.0, -4, x, 0, -4, 0xffeedd, 1.9);
+      addSpotlight(x, 4.0, 4, x, 0, 4, 0xffeedd, 2.0);
+      addSpotlight(x, 4.0, -4, x, 0, -4, 0xffeedd, 2.0);
     }
     for (let x = -9; x <= 9; x += 3) {
-      addSpotlight(x, 4.0, -6.5, x, 2, -7.8, 0xfff3db, 2.5);
+      addSpotlight(x, 4.0, -6.5, x, 2, -7.8, 0xfff3db, 2.6);
     }
     for (let z = -5; z <= 5; z += 2.5) {
-      addSpotlight(10.5, 4.0, z, 11.8, 1.8, z, 0xffffff, 2.6);
+      addSpotlight(10.5, 4.0, z, 11.8, 1.8, z, 0xffffff, 2.8);
     }
 
     // Dimensions
-    const W = 24.0; // Length (X)
-    const D = 16.0; // Depth (Z)
-    const H = 4.2;  // Height (Y)
+    const W = 24.0;
+    const D = 16.0;
+    const H = 4.2;
 
-    // Base Floor
-    const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
-    floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.receiveShadow = true;
-    scene.add(floorMesh);
+    // ==========================================================================
+    // ADVANCED FRESNEL PLANAR MIRROR REFLECTOR (SÀN GẠCH CALACATTA SIÊU THỰC)
+    // ==========================================================================
+    // This custom shader seamlessly blends the real high-res Calacatta marble texture
+    // with real-time planar mirror reflections using physically accurate Fresnel equations!
+    const CustomFresnelFloorShader = {
+      uniforms: {
+        'color': { value: new THREE.Color(0xffffff) },
+        'tDiffuse': { value: null },
+        'tFloor': { value: texFloorCalacatta },
+        'textureMatrix': { value: null },
+        'repeat': { value: new THREE.Vector2(6, 4) }
+      },
+      vertexShader: `
+        uniform mat4 textureMatrix;
+        uniform vec2 repeat;
+        varying vec4 vUv;
+        varying vec2 vFloorUv;
+        varying vec3 vWorldPosition;
+        varying vec3 vNormal;
 
-    // Real-Time Planar Mirror Reflector
+        void main() {
+          vUv = textureMatrix * vec4( position, 1.0 );
+          vFloorUv = uv * repeat;
+          vec4 worldPos = modelMatrix * vec4( position, 1.0 );
+          vWorldPosition = worldPos.xyz;
+          vNormal = normalize( normalMatrix * normal );
+          gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 color;
+        uniform sampler2D tDiffuse;
+        uniform sampler2D tFloor;
+        varying vec4 vUv;
+        varying vec2 vFloorUv;
+        varying vec3 vWorldPosition;
+        varying vec3 vNormal;
+
+        void main() {
+          // 1. Sample base Calacatta marble tile
+          vec4 floorTile = texture2D( tFloor, vFloorUv );
+
+          // 2. Sample real-time planar reflection
+          vec4 reflection = texture2DProj( tDiffuse, vUv );
+
+          // 3. Compute Fresnel factor based on camera view angle
+          vec3 viewDir = normalize( cameraPosition - vWorldPosition );
+          float NdotV = max( dot( vNormal, viewDir ), 0.0 );
+          // Grazing angles reflect more, perpendicular angles show more tile texture
+          float fresnel = pow( 1.0 - NdotV, 3.0 );
+          float reflectFactor = clamp( 0.25 + 0.55 * fresnel, 0.0, 0.82 );
+
+          // 4. Subtle tile grout line enhancement
+          vec2 grid = abs( fract( vFloorUv - 0.5 ) - 0.5 ) / fwidth( vFloorUv );
+          float line = min( grid.x, grid.y );
+          float grout = 1.0 - min( line, 1.0 );
+          floorTile.rgb *= ( 1.0 - grout * 0.3 );
+
+          // 5. Physically blended reflection with tile gloss
+          vec3 blended = mix( floorTile.rgb, reflection.rgb * color, reflectFactor );
+          gl_FragColor = vec4( blended, 1.0 );
+        }
+      `
+    };
+
     let floorReflector = null;
     try {
       const reflectorGeo = new THREE.PlaneGeometry(W, D);
@@ -974,15 +1038,21 @@
         clipBias: 0.003,
         textureWidth: window.innerWidth * window.devicePixelRatio,
         textureHeight: window.innerHeight * window.devicePixelRatio,
-        color: 0x9098a3
+        color: 0xffffff,
+        shader: CustomFresnelFloorShader
       });
-      floorReflector.position.y = 0.012;
+      floorReflector.position.y = 0.005;
       floorReflector.rotation.x = -Math.PI / 2;
-      floorReflector.material.transparent = true;
-      floorReflector.material.opacity = 0.44; // Balanced reflection showing marble veining
       scene.add(floorReflector);
     } catch (e) {
-      console.warn("Floor Reflector error:", e);
+      console.warn("Floor Reflector error, fallback to standard floor:", e);
+      const fallbackFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(W, D),
+        new THREE.MeshStandardMaterial({ map: texFloorCalacatta, roughness: 0.1, metalness: 0.1 })
+      );
+      fallbackFloor.rotation.x = -Math.PI / 2;
+      fallbackFloor.receiveShadow = true;
+      scene.add(fallbackFloor);
     }
 
     // Perimeter Enclosure Walls
@@ -1023,7 +1093,7 @@
     // 1. Acoustic 600x600 Drop Ceiling
     const ceilMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(W, D),
-      new THREE.MeshStandardMaterial({ map: texCeilingGrid, roughness: 0.85 })
+      new THREE.MeshStandardMaterial({ map: texCeilingGrid, roughness: 0.82 })
     );
     ceilMesh.position.y = H;
     ceilMesh.rotation.x = Math.PI / 2;
@@ -1041,17 +1111,17 @@
     // Red Illuminated 3D Letter Plate on Fascia
     const fasciaRedText = new THREE.Mesh(
       new THREE.BoxGeometry(14, 0.35, 0.06),
-      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.8 })
+      new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.9 })
     );
     fasciaRedText.position.set(0, H - 0.25, -D / 2 + 1.32);
     ceilingGroup.add(fasciaRedText);
 
-    // 3. Spherical Pendant Ball Lamps (As in original 2560x1440 renders)
+    // 3. Spherical Pendant Ball Lamps with REAL Warm PointLights!
     const globeGeo = new THREE.SphereGeometry(0.16, 16, 16);
     const globeMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       emissive: 0xfffbee,
-      emissiveIntensity: 1.4,
+      emissiveIntensity: 1.5,
       roughness: 0.1
     });
 
@@ -1064,6 +1134,11 @@
         const globe = new THREE.Mesh(globeGeo, globeMat);
         globe.position.set(x, H - 0.7, z);
         ceilingGroup.add(globe);
+
+        // Warm interior point light creating real specular highlights!
+        const pLight = new THREE.PointLight(0xffedd5, 0.65, 4.8);
+        pLight.position.set(x, H - 0.75, z);
+        ceilingGroup.add(pLight);
       }
     }
     scene.add(ceilingGroup);
@@ -1081,7 +1156,7 @@
       colBody.receiveShadow = true;
       colGroup.add(colBody);
 
-      // 4 Shiny Gold Vertical Corner Trims (Signature luxury feature from render!)
+      // 4 Shiny Gold Vertical Corner Trims
       const trimW = 0.028;
       const offsets = [
         [-0.65/2, -0.65/2], [-0.65/2, 0.65/2],
@@ -1100,6 +1175,9 @@
         colGroup.add(band);
       });
       scene.add(colGroup);
+
+      // Ambient contact shadow under column
+      addContactShadow(cx, cz, 1.4, 1.4, 0.75);
     });
 
     function registerInteractive(mesh, data) {
@@ -1147,6 +1225,9 @@
     counter.receiveShadow = true;
     receptionGroup.add(counter);
 
+    // Contact shadow under reception desk
+    addContactShadow(-W / 2 + 2.2, 4.5, 1.8, 3.8, 0.7);
+
     // Warm LED Kickplate & Gold Trim
     const counterGlow = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.04, 3.22), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
     counterGlow.position.set(-W / 2 + 2.2, 0.08, 4.5);
@@ -1181,6 +1262,8 @@
     const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.22, 0.75, 16), goldMat);
     tableBase.position.set(-W / 2 + 4.6, 0.75 / 2, 4.5);
     receptionGroup.add(tableBase);
+
+    addContactShadow(-W / 2 + 4.6, 4.5, 2.4, 2.4, 0.65);
 
     // 4 Modern Designer Consultation Chairs (Teal, Tan, Slate, Charcoal)
     const chairColors = [0x0f766e, 0xb45309, 0x475569, 0x1e293b];
@@ -1268,10 +1351,12 @@
     comboHeader.position.set(W / 2 - 0.5, comboH - 0.2, 0);
     comboGroup.add(comboHeader);
 
-    // Green Grass Runner under toilets (As in render!)
+    // Green Grass Runner under toilets
     const grassRunner = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.04, comboLen), greenGrassMat);
     grassRunner.position.set(W / 2 - 0.85, 0.02, 0);
     comboGroup.add(grassRunner);
+
+    addContactShadow(W / 2 - 0.85, 0, 1.6, comboLen + 0.6, 0.55);
 
     const vanityColors = [0x0f5144, 0x4a2e1b, 0x64748b, 0x0f5144, 0x334155];
     const boothSpacing = comboLen / 5;
@@ -1362,10 +1447,7 @@
     const islandH = 0.86;
 
     // Multi-tier Natural Oak Base
-    const islandBase = new THREE.Mesh(
-      new THREE.BoxGeometry(islandW, islandH, islandLen),
-      oakWoodMat
-    );
+    const islandBase = new THREE.Mesh(new THREE.BoxGeometry(islandW, islandH, islandLen), oakWoodMat);
     islandBase.position.set(0, islandH / 2, 0);
     islandBase.castShadow = true;
     islandBase.receiveShadow = true;
@@ -1417,6 +1499,8 @@
     }
 
     centralIslandGroup.position.set(0, 0, 0);
+    addContactShadow(0, 0, islandW + 0.6, islandLen + 0.6, 0.7);
+
     registerInteractive(islandBase, {
       title: "Bàn Đảo Trưng Bày Chậu Rửa Chén & Sen Vòi Inox (Mục 5 & Phụ Kiện)",
       cat: "THIẾT BỊ NHÀ BẾP & SEN VÒI",
@@ -1448,10 +1532,7 @@
       const cz = -cncLen / 2 + (cncLen / 5) * (c + 0.5);
       const carpetTile = new THREE.Mesh(
         new THREE.PlaneGeometry(2.4, 1.5),
-        new THREE.MeshStandardMaterial({
-          map: texRoyalCarpet,
-          roughness: 0.08
-        })
+        new THREE.MeshStandardMaterial({ map: texRoyalCarpet, roughness: 0.08 })
       );
       carpetTile.position.set(-W / 2 + 0.48, 2.2, cz);
       carpetTile.rotation.y = Math.PI / 2;
@@ -1549,6 +1630,7 @@
       }
 
       rack.position.set(cx, 0, cz);
+      addContactShadow(cx, cz, rW + 0.4, rLen + 0.4, 0.65);
 
       registerInteractive(frameTop, {
         title: "Cụm Kệ Lá Lùa 2 Mặt 6 Ray (Mục 7)",
@@ -1576,19 +1658,17 @@
     const grandSlidingRack = buildSlidingRack(0, -3.2, "Kệ Lùa Trung Tâm Mẫu");
     groupPA2.add(grandSlidingRack);
 
-    // Foreground White Floor Tile Stands (From Render 1795791218386!)
+    // Foreground White Floor Tile Stands
     const lowRackGroup = new THREE.Group();
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 5; c++) {
         const lx = 3.4 + r * 1.5;
         const lz = -0.6 + c * 1.25;
 
-        // White metal stand base
         const lowStand = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.55, 0.85), aluWhiteMat);
         lowStand.position.set(lx, 0.28, lz);
         lowRackGroup.add(lowStand);
 
-        // Angled floor sample tile (Terrazzo, marble look)
         const angledTile = new THREE.Mesh(
           new THREE.PlaneGeometry(0.82, 0.82),
           new THREE.MeshStandardMaterial({
@@ -1614,7 +1694,7 @@
     });
     groupPA2.add(lowRackGroup);
 
-    // Multi-shelf Black Display Rack with Red Header Plate (From render!)
+    // Multi-shelf Black Display Rack with Red Header Plate
     const sampleStandGroup = new THREE.Group();
     const standMat = blackSteelMat;
     const standFrame = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.8, 0.5), standMat);
@@ -1679,7 +1759,6 @@
     });
 
     window.addEventListener('click', (event) => {
-      // Ignore if clicking on UI
       if (event.target.closest('#top-nav') || event.target.closest('#bottom-bar') ||
           event.target.closest('#info-panel') || event.target.closest('#tour-hud') ||
           event.target.closest('.modal-overlay')) {
@@ -1694,7 +1773,6 @@
       if (intersects.length > 0) {
         let hit = intersects[0].object;
 
-        // Check if hit object belongs to a sliding leaf
         let current = hit;
         let slidingParent = null;
         while (current && current !== scene) {
@@ -1711,7 +1789,6 @@
           showToast(slidingParent.userData.isExtended ? "Đã kéo cánh kệ lùa ra ngoài để xem cận cảnh" : "Đã đẩy cánh kệ lùa vào vị trí cũ");
         }
 
-        // Show info panel
         while (hit && !hit.userData.title && hit.parent !== scene) {
           hit = hit.parent;
         }
@@ -1784,7 +1861,6 @@
       tourHud.classList.remove('active');
     });
 
-    // Reset Camera
     document.getElementById('btn-reset-cam').addEventListener('click', () => {
       lerpCamera([0, 14, 24], [0, 1.6, 0], 1000);
     });
@@ -1795,15 +1871,15 @@
       isDay = !isDay;
       document.getElementById('btn-light').innerText = isDay ? "☀️ Chế Độ: Ban Ngày" : "🌙 Chế Độ: Ban Đêm";
       if (isDay) {
-        ambientLight.intensity = 0.45;
-        sunLight.intensity = 1.15;
-        scene.background.setHex(0x0a0e17);
-        renderer.toneMappingExposure = 1.14;
+        ambientLight.intensity = 0.72;
+        sunLight.intensity = 1.25;
+        scene.background.setHex(0x0c111c);
+        renderer.toneMappingExposure = 1.18;
       } else {
-        ambientLight.intensity = 0.18;
-        sunLight.intensity = 0.25;
-        scene.background.setHex(0x03060c);
-        renderer.toneMappingExposure = 1.35;
+        ambientLight.intensity = 0.22;
+        sunLight.intensity = 0.3;
+        scene.background.setHex(0x04070f);
+        renderer.toneMappingExposure = 1.45;
       }
       showToast(isDay ? "Đã chuyển sang ánh sáng ban ngày tự nhiên" : "Đã bật chế độ ban đêm ánh vàng ấm áp");
     });
@@ -1892,7 +1968,6 @@
         controls.target.addScaledVector(sideDir, speed);
       }
 
-      // Constrain within showroom boundaries
       camera.position.x = Math.max(-W / 2 + 0.8, Math.min(W / 2 - 0.8, camera.position.x));
       camera.position.z = Math.max(-D / 2 + 0.8, Math.min(D / 2 - 0.8, camera.position.z));
       camera.position.y = 1.65;
@@ -1945,7 +2020,6 @@
       ctx.lineWidth = 3;
       ctx.strokeRect(30, 30, cw - 60, ch - 60);
 
-      // Drawing scale
       const originX = 140, originY = 120;
       const scaleX = (cw - 280) / 24.0;
       const scaleY = (ch - 240) / 16.0;
@@ -1965,7 +2039,6 @@
       ctx.setLineDash([8, 8]);
       ctx.lineWidth = 1.5;
 
-      // Axes 1 to 5
       [-12, -6, 0, 6, 12].forEach((gx, idx) => {
         const [px] = toC(gx, 0);
         ctx.beginPath(); ctx.moveTo(px, 60); ctx.lineTo(px, ch - 60); ctx.stroke();
@@ -1974,7 +2047,6 @@
         ctx.fillText(`Trục ${idx + 1}`, px - 25, 50);
       });
 
-      // Axes A, B, C
       [-8, 0, 8].forEach((gz, idx) => {
         const [, py] = toC(0, gz);
         ctx.beginPath(); ctx.moveTo(60, py); ctx.lineTo(cw - 60, py); ctx.stroke();
@@ -1984,7 +2056,6 @@
       });
       ctx.setLineDash([]);
 
-      // Draw Showroom Furniture / Displays
       function drawBox(x, z, w, d, label, color = '#38bdf8', fill = 'rgba(56, 189, 248, 0.15)') {
         const [cx, cy] = toC(x - w / 2, z - d / 2);
         ctx.fillStyle = fill;
@@ -1999,28 +2070,14 @@
         ctx.fillText(label, cx + (w * scaleX) / 2, cy + (d * scaleY) / 2 + 4);
       }
 
-      // 1. Kệ 2 Tầng gạch sau
       drawBox(0, -7.65, 22.15, 0.7, "KỆ 2 TẦNG GẠCH 22.15M (MỤC 1)", '#ef4444', 'rgba(239, 68, 68, 0.2)');
-
-      // 2. Kệ Tôn CNC
       drawBox(-11.65, -2.5, 0.7, 17.0, "KỆ TÔN CNC 17M", '#f59e0b', 'rgba(245, 158, 11, 0.2)');
-
-      // 3. Cabin TBVS
       drawBox(11.65, 0, 0.7, 10.65, "5 CABIN COMBO TBVS HẮT LED", '#10b981', 'rgba(16, 185, 129, 0.2)');
-
-      // 4. Bàn đảo chậu rửa
       drawBox(0, 0, 1.6, 12.0, "BÀN ĐẢO CHẬU RỬA & SEN VÒI", '#eab308', 'rgba(234, 179, 8, 0.25)');
-
-      // 5. Quầy Lễ Tân
       drawBox(-9.8, 4.5, 3.2, 1.2, "QUẦY LỄ TÂN & VIP", '#06b6d4', 'rgba(6, 182, 212, 0.25)');
-
-      // 6. Sliding Rack
       drawBox(0, -3.2, 1.35, 5.2, "KỆ LÙA 6 RAY TRUNG TÂM", '#a855f7', 'rgba(168, 85, 247, 0.25)');
-
-      // 7. Kệ Lát Nền
       drawBox(5.6, 1.8, 6.0, 1.2, "KỆ LÁT NỀN TẦNG THẤP", '#3b82f6', 'rgba(59, 130, 246, 0.25)');
 
-      // Title Box
       ctx.fillStyle = '#f8fafc';
       ctx.font = 'bold 20px sans-serif';
       ctx.textAlign = 'left';
@@ -2140,7 +2197,7 @@
     }
 
     animate();
-    console.log("Ultra-Realistic Showroom 3D initialized successfully.");
+    console.log("Cinema Photorealism Showroom 3D initialized successfully.");
   })();
   </script>
 </body>
