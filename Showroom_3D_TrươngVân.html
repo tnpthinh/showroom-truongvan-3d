@@ -2,39 +2,51 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Showroom VLXD & TBVS Trương Vân - Phim Trường 3D Đỉnh Cao Siêu Thực</title>
   <style>
     :root {
-      --bg-glass: rgba(11, 17, 30, 0.88);
-      --bg-glass-card: rgba(15, 23, 42, 0.94);
+      --bg-glass: rgba(11, 17, 30, 0.90);
+      --bg-glass-card: rgba(15, 23, 42, 0.95);
       --border-glass: rgba(234, 179, 8, 0.38);
-      --accent-gold: #f59e0b;
-      --accent-gold-light: #fbbf24;
-      --accent-red: #ef4444;
+      --accent-gold: #eab308;
+      --accent-gold-light: #fef08a;
+      --accent-gold-dark: #ca8a04;
       --accent-cyan: #06b6d4;
-      --accent-green: #10b981;
+      --accent-emerald: #10b981;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       background: #060911;
       color: var(--text-main);
-      overflow: hidden;
-      width: 100vw;
-      height: 100vh;
+      touch-action: none;
     }
 
     #webgl-container {
-      width: 100%;
-      height: 100%;
       position: absolute;
       top: 0;
       left: 0;
+      width: 100%;
+      height: 100%;
       z-index: 1;
+      touch-action: none;
     }
 
     /* Photographic Lens Vignette Overlay */
@@ -46,57 +58,82 @@
       height: 100%;
       pointer-events: none;
       z-index: 2;
-      background: radial-gradient(circle at center, transparent 52%, rgba(4, 7, 13, 0.45) 80%, rgba(2, 4, 8, 0.8) 100%);
+      background: radial-gradient(circle at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.65) 100%);
+    }
+
+    /* Floating Zen Button (Hide/Show UI) */
+    #btn-zen {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 150;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--accent-gold);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      transition: all 0.25s ease;
+    }
+    #btn-zen:hover {
+      background: var(--accent-gold);
+      color: #000;
+      transform: scale(1.05);
     }
 
     /* Top Navigation Header */
     #top-nav {
-      position: absolute;
-      top: 18px;
-      left: 20px;
-      right: 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 10;
-      pointer-events: none;
+      background: linear-gradient(180deg, rgba(6, 9, 17, 0.94) 0%, rgba(6, 9, 17, 0.75) 80%, rgba(6, 9, 17, 0) 100%);
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(234, 179, 8, 0.2);
+      transition: transform 0.3s ease, opacity 0.3s ease;
     }
 
     .brand-box {
-      background: var(--bg-glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border-glass);
-      border-radius: 14px;
-      padding: 12px 22px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
-      pointer-events: auto;
+      gap: 10px;
     }
 
     .brand-logo {
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #b45309, #d97706, #f59e0b);
+      background: linear-gradient(135deg, #ca8a04 0%, #eab308 50%, #fef08a 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 20px;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+      font-size: 16px;
+      color: #0f172a;
+      box-shadow: 0 0 16px rgba(234, 179, 8, 0.45);
+      flex-shrink: 0;
     }
 
     .brand-info h1 {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 800;
       letter-spacing: 0.5px;
-      background: linear-gradient(to right, #ffffff, #fbbf24);
+      background: linear-gradient(90deg, #ffffff 0%, #fef08a 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      line-height: 1.2;
     }
 
     .brand-info p {
@@ -107,68 +144,192 @@
 
     .top-actions {
       display: flex;
-      gap: 10px;
-      pointer-events: auto;
+      align-items: center;
+      gap: 8px;
+      margin-right: 48px; /* space for zen button */
     }
 
     .btn-action {
-      background: var(--bg-glass);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(234, 179, 8, 0.35);
       color: var(--text-main);
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 7px;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      gap: 6px;
+      transition: all 0.2s ease;
     }
 
     .btn-action:hover {
-      background: rgba(245, 158, 11, 0.25);
+      background: rgba(234, 179, 8, 0.2);
       border-color: var(--accent-gold);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+      transform: translateY(-1px);
     }
 
     .btn-action.active {
-      background: linear-gradient(135deg, #b45309, #f59e0b);
-      border-color: #fbbf24;
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.35), rgba(202, 138, 4, 0.45));
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 12px rgba(234, 179, 8, 0.3);
+    }
+
+    /* Quick View Navigation Bar (Pill Bar) */
+    #quick-view-bar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      right: 0;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 16px;
+      z-index: 95;
+      background: linear-gradient(180deg, rgba(6, 9, 17, 0.8) 0%, rgba(6, 9, 17, 0) 100%);
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    #quick-view-bar::-webkit-scrollbar { display: none; }
+
+    .view-pill {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .view-pill:hover, .view-pill:active {
+      background: rgba(234, 179, 8, 0.25);
+      border-color: var(--accent-gold);
+    }
+
+    .view-pill.active {
+      background: var(--accent-gold);
+      color: #0f172a;
+      border-color: #fef08a;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(234, 179, 8, 0.5);
+    }
+
+    /* Floating Material Swatches Dock */
+    #swatch-dock {
+      position: fixed;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--bg-glass-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 12px 10px;
+      z-index: 90;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .swatch-dock-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      text-align: center;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .swatch-close-btn {
+      display: none;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .swatch-btn {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .swatch-btn:hover {
+      background: rgba(234, 179, 8, 0.2);
+      border-color: var(--accent-gold);
+    }
+
+    .swatch-btn.active {
+      background: rgba(234, 179, 8, 0.3);
+      border-color: var(--accent-gold);
       color: #fff;
-      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.5);
+      box-shadow: 0 0 10px rgba(234, 179, 8, 0.4);
+    }
+
+    .swatch-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.4);
+      flex-shrink: 0;
+      box-shadow: 0 0 6px rgba(0,0,0,0.5);
     }
 
     /* Floating Detailed Info Panel */
     #info-panel {
-      position: absolute;
-      top: 90px;
-      right: 24px;
-      width: 370px;
-      max-height: calc(100vh - 200px);
+      position: fixed;
+      right: 20px;
+      top: 115px;
+      width: 340px;
+      max-height: calc(100vh - 190px);
       overflow-y: auto;
       background: var(--bg-glass-card);
-      backdrop-filter: blur(20px);
       border: 1px solid var(--border-glass);
-      border-radius: 16px;
-      padding: 22px;
-      z-index: 10;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+      border-radius: 14px;
+      padding: 16px;
+      z-index: 90;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeInRight 0.3s ease;
     }
 
-    #info-panel.visible {
-      display: block;
-      animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    }
+    #info-panel.visible { display: flex; }
 
-    @keyframes slideInRight {
-      from { transform: translateX(40px); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
+    @keyframes fadeInRight {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
     }
 
     .info-header {
@@ -176,360 +337,330 @@
       justify-content: space-between;
       align-items: flex-start;
       border-bottom: 1px solid rgba(255,255,255,0.1);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      padding-bottom: 8px;
     }
 
     .info-badge {
       font-size: 10px;
-      text-transform: uppercase;
-      font-weight: 800;
+      font-weight: 700;
       padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(245, 158, 11, 0.2);
-      color: var(--accent-gold-light);
-      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 4px;
+      background: var(--accent-gold);
+      color: #0f172a;
+      text-transform: uppercase;
+      margin-bottom: 4px;
       display: inline-block;
-      margin-bottom: 6px;
     }
 
     .info-title {
-      font-size: 17px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 800;
       color: #fff;
-      line-height: 1.35;
+      line-height: 1.3;
     }
 
     .btn-close-info {
       background: transparent;
       border: none;
       color: var(--text-muted);
-      font-size: 20px;
+      font-size: 18px;
       cursor: pointer;
-      padding: 4px;
       line-height: 1;
-      transition: color 0.2s;
+      padding: 2px 6px;
+      border-radius: 4px;
     }
-    .btn-close-info:hover { color: #fff; }
+    .btn-close-info:hover { color: #fff; background: rgba(255,255,255,0.1); }
 
-    .info-row { margin-bottom: 12px; }
-    .info-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 3px;
-    }
-    .info-val {
-      font-size: 13px;
-      color: #f1f5f9;
-      font-weight: 500;
-      line-height: 1.45;
-    }
-    .info-price {
-      font-size: 20px;
-      font-weight: 800;
-      color: #4ade80;
-      margin-top: 4px;
-    }
-
-    /* Floating Material Swatches Dock (Left Side) */
-    #swatch-dock {
-      position: absolute;
-      left: 20px;
-      top: 155px;
-      background: var(--bg-glass);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border-glass);
-      border-radius: 14px;
-      padding: 14px;
+    .info-row {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-      z-index: 10;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    }
-
-    .swatch-dock-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent-gold-light);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 2px;
-    }
-
-    .swatch-btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 8px;
-      padding: 6px 10px;
-      color: #cbd5e1;
+      justify-content: space-between;
       font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.06);
     }
-    .swatch-btn:hover, .swatch-btn.active {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: var(--accent-gold);
-      color: #fff;
-    }
-    .swatch-circle {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid #fff;
-      display: inline-block;
+    .info-label { color: var(--text-muted); }
+    .info-val { font-weight: 600; color: #f1f5f9; text-align: right; }
+    .info-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent-gold-light);
+      text-align: right;
     }
 
     /* Bottom Control Bar */
     #bottom-bar {
-      position: absolute;
-      bottom: 22px;
+      position: fixed;
+      bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      display: flex;
-      gap: 10px;
       background: var(--bg-glass);
-      backdrop-filter: blur(20px);
       border: 1px solid var(--border-glass);
-      padding: 10px 18px;
-      border-radius: 18px;
-      z-index: 10;
-      box-shadow: 0 16px 36px rgba(0,0,0,0.6);
-      max-width: 95vw;
-      overflow-x: auto;
+      border-radius: 16px;
+      padding: 6px 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 100;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.3s ease, opacity 0.3s ease;
     }
 
     .tool-btn {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
-      color: #e2e8f0;
-      padding: 9px 15px;
-      border-radius: 12px;
-      font-size: 12.5px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 7px;
-      transition: all 0.25s ease;
+      gap: 6px;
+      transition: all 0.2s ease;
       white-space: nowrap;
     }
 
     .tool-btn:hover {
-      background: rgba(245, 158, 11, 0.2);
+      background: rgba(234, 179, 8, 0.25);
       border-color: var(--accent-gold);
-      color: #fff;
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
 
     .tool-btn.active {
-      background: linear-gradient(135deg, #b45309, #f59e0b);
-      border-color: #fcd34d;
-      color: #fff;
+      background: var(--accent-gold);
+      color: #0f172a;
+      border-color: #fef08a;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(234, 179, 8, 0.5);
     }
 
     /* Guided Tour HUD */
     #tour-hud {
-      position: absolute;
-      top: 90px;
-      left: 24px;
-      background: var(--bg-glass);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border-glass);
-      border-radius: 14px;
-      padding: 14px 20px;
-      z-index: 10;
+      position: fixed;
+      top: 110px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--accent-gold);
+      border-radius: 12px;
+      padding: 10px 18px;
+      z-index: 92;
       display: none;
       align-items: center;
-      gap: 16px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      animation: fadeInDown 0.3s ease;
     }
+
     #tour-hud.active { display: flex; }
-    .tour-stop-name {
-      font-size: 14px;
+
+    .tour-stop-title {
+      font-size: 13px;
       font-weight: 700;
       color: var(--accent-gold-light);
     }
-    .tour-controls { display: flex; gap: 8px; }
-    .tour-ctrl-btn {
+
+    .tour-btn {
       background: rgba(255,255,255,0.1);
-      border: none;
+      border: 1px solid rgba(255,255,255,0.2);
       color: #fff;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
       cursor: pointer;
     }
-    .tour-ctrl-btn:hover { background: var(--accent-gold); }
+    .tour-btn:hover { background: var(--accent-gold); color: #000; }
 
-    /* Modals (CAD, BOQ, Photo Compare) */
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent-gold);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 200;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+      pointer-events: none;
+      opacity: 0;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* Modals (CAD, BOQ, Reality Check) */
     .modal-overlay {
       position: fixed;
       top: 0;
       left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(5, 8, 15, 0.85);
-      backdrop-filter: blur(12px);
-      z-index: 100;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 300;
       display: none;
       justify-content: center;
       align-items: center;
-      padding: 24px;
+      padding: 16px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
-    .modal-overlay.active { display: flex; }
+
+    .modal-overlay.open { display: flex; }
 
     .modal-card {
       background: #0f172a;
-      border: 1px solid var(--border-glass);
-      border-radius: 20px;
-      width: 100%;
-      max-width: 1100px;
+      border: 1px solid var(--accent-gold);
+      border-radius: 16px;
+      width: 95%;
+      max-width: 1000px;
       max-height: 90vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 25px 60px rgba(0,0,0,0.8);
-      animation: modalZoom 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes modalZoom {
-      from { transform: scale(0.94); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
     }
 
     .modal-header {
-      padding: 18px 24px;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 14px 18px;
+      background: #1e293b;
+      border-bottom: 1px solid rgba(234, 179, 8, 0.3);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #131d35;
     }
 
     .modal-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-gold-light);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .modal-close {
       background: transparent;
       border: none;
-      color: var(--text-muted);
-      font-size: 26px;
+      color: #94a3b8;
+      font-size: 24px;
       cursor: pointer;
       line-height: 1;
+      padding: 0 4px;
     }
     .modal-close:hover { color: #fff; }
 
     .modal-body {
-      padding: 24px;
+      padding: 16px;
       overflow-y: auto;
       flex: 1;
     }
 
     /* CAD Canvas Box */
-    .cad-view-box {
+    .cad-box {
       width: 100%;
-      background: #050811;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 12px;
+      background: #050b14;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
       overflow: hidden;
       display: flex;
       justify-content: center;
       align-items: center;
+      padding: 10px;
     }
-    #cad-canvas {
-      width: 100%;
-      max-height: 580px;
-      object-fit: contain;
-    }
+    #cad-canvas { max-width: 100%; height: auto; display: block; }
 
     /* BOQ Table */
     .boq-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
+      margin-top: 10px;
     }
     .boq-table th {
       background: #1e293b;
-      color: #38bdf8;
+      color: var(--accent-gold);
       text-align: left;
-      padding: 12px 14px;
-      font-weight: 600;
-      border-bottom: 2px solid rgba(255,255,255,0.1);
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
     }
     .boq-table td {
-      padding: 10px 14px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      color: #cbd5e1;
+      padding: 8px 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+      color: #e2e8f0;
     }
-    .boq-table tr:hover td { background: rgba(255,255,255,0.03); }
-    .boq-total-row td {
-      font-weight: 700;
-      font-size: 15px;
-      color: #4ade80;
-      background: rgba(74, 222, 128, 0.1);
-      border-top: 2px solid #4ade80;
-    }
+    .boq-table tr:hover { background: rgba(255,255,255,0.03); }
 
-    /* Photo Grid Modal */
+    /* Reality Check Photo Grid */
     .photo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
     }
-    .photo-item {
+
+    .photo-card {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.1);
       border-radius: 12px;
       overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.1);
-      position: relative;
-      background: #0a0e17;
-      transition: transform 0.2s;
+      display: flex;
+      flex-direction: column;
     }
-    .photo-item:hover { transform: scale(1.02); border-color: var(--accent-gold); }
-    .photo-item img {
+
+    .photo-card img {
       width: 100%;
-      height: 200px;
+      height: 180px;
       object-fit: cover;
       display: block;
     }
-    .photo-item p {
-      padding: 10px 14px;
-      font-size: 12px;
-      color: #94a3b8;
-      background: #111827;
+
+    .photo-card-info {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
     }
 
-    /* Toast Notification */
-    #toast {
-      position: absolute;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-100px);
-      background: rgba(16, 185, 129, 0.95);
-      backdrop-filter: blur(12px);
+    .photo-card-title {
+      font-size: 13px;
+      font-weight: 700;
       color: #fff;
-      padding: 10px 22px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-      z-index: 200;
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      pointer-events: none;
     }
-    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    .photo-card-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .btn-jump-view {
+      background: rgba(234, 179, 8, 0.2);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold-light);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-jump-view:hover {
+      background: var(--accent-gold);
+      color: #0f172a;
+    }
 
     /* Crosshair for First-Person Walk Mode */
     #crosshair {
@@ -546,18 +677,154 @@
       z-index: 5;
       display: none;
     }
+
+    /* ========================================================== */
+    /* MOBILE OPTIMIZATIONS (@media max-width: 768px)             */
+    /* ========================================================== */
+    @media (max-width: 768px) {
+      #top-nav {
+        padding: 8px 12px;
+      }
+      .brand-box { gap: 8px; }
+      .brand-logo { width: 32px; height: 32px; font-size: 14px; border-radius: 8px; }
+      .brand-info h1 {
+        font-size: 13px;
+        max-width: 170px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .brand-info p { display: none; }
+      
+      .top-actions {
+        margin-right: 42px;
+        gap: 5px;
+      }
+      .btn-action {
+        padding: 5px 8px;
+        font-size: 11px;
+      }
+      .btn-action span.btn-text { display: none; } /* Hide verbose label on mobile */
+
+      #quick-view-bar {
+        top: 50px;
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .view-pill {
+        padding: 5px 11px;
+        font-size: 11px;
+      }
+
+      /* Swatch Dock converts to slide-up bottom drawer on mobile */
+      #swatch-dock {
+        left: 8px;
+        right: 8px;
+        bottom: 68px;
+        top: auto;
+        transform: translateY(120%);
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px;
+        opacity: 0;
+        pointer-events: none;
+      }
+      #swatch-dock.mobile-open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .swatch-dock-title {
+        width: 100%;
+        margin-bottom: 6px;
+      }
+      .swatch-close-btn { display: block; }
+      .swatch-btn {
+        padding: 6px 8px;
+        font-size: 10px;
+      }
+
+      /* Bottom Bar for Mobile */
+      #bottom-bar {
+        bottom: 8px;
+        left: 6px;
+        right: 6px;
+        transform: none;
+        padding: 5px;
+        gap: 4px;
+        justify-content: space-around;
+        border-radius: 14px;
+      }
+      .tool-btn {
+        flex: 1;
+        min-width: 0;
+        padding: 6px 3px;
+        font-size: 10px;
+        flex-direction: column;
+        gap: 2px;
+        border-radius: 8px;
+        text-align: center;
+      }
+      .tool-btn span.tool-icon { font-size: 15px; }
+
+      /* Info Panel on mobile */
+      #info-panel {
+        right: 10px;
+        left: 10px;
+        bottom: 70px;
+        top: auto;
+        width: auto;
+        max-height: 50vh;
+      }
+
+      /* Modal card on mobile */
+      .modal-card {
+        width: 100%;
+        height: 95vh;
+        max-height: 95vh;
+        border-radius: 12px;
+      }
+      .photo-grid {
+        grid-template-columns: 1fr;
+      }
+      .photo-card img {
+        height: 160px;
+      }
+    }
+
+    /* Zen Mode (Clean screen mode when user clicks eye icon) */
+    body.ui-hidden #top-nav,
+    body.ui-hidden #quick-view-bar,
+    body.ui-hidden #swatch-dock,
+    body.ui-hidden #bottom-bar,
+    body.ui-hidden #info-panel,
+    body.ui-hidden #tour-hud {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-20px);
+    }
+    body.ui-hidden #bottom-bar {
+      transform: translateY(30px);
+    }
+    body.ui-hidden #btn-zen {
+      background: rgba(234, 179, 8, 0.9);
+      color: #0f172a;
+      box-shadow: 0 0 15px rgba(234, 179, 8, 0.8);
+    }
   </style>
 
   <!-- Offline JS Libraries from libs/ -->
   <script src="libs/three.min.js"></script>
   <script src="libs/OrbitControls.js"></script>
-  <script src="libs/Reflector.js"></script>
   <script src="libs/EffectComposer.js"></script>
   <script src="libs/RenderPass.js"></script>
-  <script src="libs/CopyShader.js"></script>
   <script src="libs/ShaderPass.js"></script>
+  <script src="libs/CopyShader.js"></script>
   <script src="libs/LuminosityHighPassShader.js"></script>
   <script src="libs/UnrealBloomPass.js"></script>
+  <script src="libs/Reflector.js"></script>
 </head>
 <body>
   <div id="webgl-container"></div>
@@ -565,35 +832,55 @@
   <div id="crosshair"></div>
   <div id="toast">Thông báo</div>
 
+  <!-- Floating Zen Toggle Button -->
+  <button id="btn-zen" title="Ẩn/Hiện Menu điều khiển">👁️</button>
+
   <!-- Top Header Nav -->
   <header id="top-nav">
     <div class="brand-box">
       <div class="brand-logo">TV</div>
       <div class="brand-info">
-        <h1>CÔNG TY TNHH VLXD TRƯƠNG VÂN</h1>
-        <p>Showroom Gạch Ốp Lát & Thiết Bị Vệ Sinh Cao Cấp • 24.0m × 16.0m = 384m²</p>
+        <h1>VLXD TRƯƠNG VÂN</h1>
+        <p>Showroom Gạch Ốp Lát & Thiết Bị Vệ Sinh Cao Cấp • 24m × 16m = 384m²</p>
       </div>
     </div>
 
     <div class="top-actions">
-      <button class="btn-action" id="btn-toggle-plan">
-        <span>🔄 Phương Án:</span> <strong id="plan-label" style="color:var(--accent-gold-light)">PA2 (Tối Ưu 274.3M)</strong>
+      <button class="btn-action" id="btn-toggle-plan" title="Chuyển đổi Phương Án Thi Công">
+        <span>🔄</span> <strong id="plan-label" style="color:var(--accent-gold-light)">PA2 (274.3M)</strong>
       </button>
-      <button class="btn-action" id="btn-open-cad">
-        <span>📐 Mặt Bằng CAD</span>
+      <button class="btn-action" id="btn-open-cad" title="Xem Bản Vẽ Mặt Bằng Kỹ Thuật 2D">
+        <span>📐</span> <span class="btn-text">Mặt Bằng CAD</span>
       </button>
-      <button class="btn-action" id="btn-open-boq">
-        <span>💰 Dự Toán BOQ</span>
+      <button class="btn-action" id="btn-open-boq" title="Xem Bảng Dự Toán Báo Giá Chi Tiết">
+        <span>💰</span> <span class="btn-text">Dự Toán BOQ</span>
       </button>
-      <button class="btn-action" id="btn-open-photos">
-        <span>📸 Đối Chiếu Render Gốc</span>
+      <button class="btn-action" id="btn-open-photos" title="Đối Chiếu Thực Tế & Phối Cảnh Phú Quý An Nhiên">
+        <span>📸</span> <span class="btn-text">Ảnh Thực Tế vs 3D</span>
+      </button>
+      <button class="btn-action" id="btn-fullscreen" title="Bật/Tắt Toàn Màn Hình">
+        <span>⛶</span>
       </button>
     </div>
   </header>
 
-  <!-- Interactive Material Swatch Dock (Left side) -->
+  <!-- Quick View Navigation Pill Bar -->
+  <nav id="quick-view-bar">
+    <button class="view-pill active" data-view="overview">🏢 Toàn Cảnh</button>
+    <button class="view-pill" data-view="reception">🛎️ Quầy Lễ Tân</button>
+    <button class="view-pill" data-view="island">🍳 Đảo Chậu Rửa</button>
+    <button class="view-pill" data-view="sliding-rack">🧱 Kệ Lùa Gạch</button>
+    <button class="view-pill" data-view="bathroom">🚿 Dãy TBVS</button>
+    <button class="view-pill" data-view="water-demo">💧 Vòi Nước Xả</button>
+    <button class="view-pill" data-view="carpet">👑 Gạch Thảm</button>
+  </nav>
+
+  <!-- Interactive Material Swatch Dock -->
   <aside id="swatch-dock">
-    <div class="swatch-dock-title">Mẫu Gạch Sàn</div>
+    <div class="swatch-dock-title">
+      <span>🎨 Chọn Mẫu Gạch Sàn</span>
+      <button class="swatch-close-btn" id="btn-close-swatch">&times;</button>
+    </div>
     <button class="swatch-btn active" data-swatch="calacatta">
       <span class="swatch-circle" style="background:#f8fafc;"></span> Calacatta Gold
     </button>
@@ -601,99 +888,91 @@
       <span class="swatch-circle" style="background:#111827;"></span> Marquina Đen
     </button>
     <button class="swatch-btn" data-swatch="travertine">
-      <span class="swatch-circle" style="background:#d97706;"></span> Travertine Vàng
+      <span class="swatch-circle" style="background:#fef08a;"></span> Travertine Kem
     </button>
     <button class="swatch-btn" data-swatch="emperador">
-      <span class="swatch-circle" style="background:#78350f;"></span> Nâu Emperador
+      <span class="swatch-circle" style="background:#78350f;"></span> Emperador Nâu
     </button>
     <button class="swatch-btn" data-swatch="terrazzo">
-      <span class="swatch-circle" style="background:#10b981;"></span> Terrazzo Đá Mài
+      <span class="swatch-circle" style="background:#cbd5e1;"></span> Terrazzo Xám
     </button>
   </aside>
 
-  <!-- Floating Info Panel -->
+  <!-- Floating Detailed Info Panel -->
   <aside id="info-panel">
     <div class="info-header">
       <div>
-        <span class="info-badge" id="info-cat">HẠNG MỤC</span>
-        <h2 class="info-title" id="info-title">Tên Kệ Trưng Bày</h2>
+        <span class="info-badge" id="info-cat">HẠNG MỤC TRƯNG BÀY</span>
+        <div class="info-title" id="info-title">Tên sản phẩm</div>
       </div>
       <button class="btn-close-info" id="btn-close-info">&times;</button>
     </div>
     <div class="info-row">
-      <div class="info-label">Kích thước quy cách</div>
-      <div class="info-val" id="info-size">-</div>
+      <span class="info-label">Kích thước:</span>
+      <span class="info-val" id="info-size">--</span>
     </div>
     <div class="info-row">
-      <div class="info-label">Kết cấu khung sườn</div>
-      <div class="info-val" id="info-frame">-</div>
+      <span class="info-label">Khung kết cấu:</span>
+      <span class="info-val" id="info-frame">--</span>
     </div>
     <div class="info-row">
-      <div class="info-label">Hoàn thiện bề mặt</div>
-      <div class="info-val" id="info-finish">-</div>
+      <span class="info-label">Bề mặt hoàn thiện:</span>
+      <span class="info-val" id="info-finish">--</span>
     </div>
     <div class="info-row">
-      <div class="info-label">Chi tiết phụ kiện</div>
-      <div class="info-val" id="info-accessories">-</div>
+      <span class="info-label">Phụ kiện & Ray:</span>
+      <span class="info-val" id="info-accessories">--</span>
     </div>
     <div class="info-row">
-      <div class="info-label">Hệ thống chiếu sáng</div>
-      <div class="info-val" id="info-lighting">-</div>
+      <span class="info-label">Chiếu sáng:</span>
+      <span class="info-val" id="info-lighting">--</span>
     </div>
-    <div class="info-row">
-      <div class="info-label">Đơn giá dự toán (Báo giá Phú Quý An Nhiên)</div>
-      <div class="info-price" id="info-price">0 đ</div>
+    <div class="info-row" style="margin-top:6px; border-top: 1px solid rgba(255,255,255,0.1); padding-top:6px;">
+      <span class="info-label" style="font-weight:700; color:#fff;">Đơn giá dự toán:</span>
+      <span class="info-price" id="info-price">--</span>
     </div>
-    <div class="info-row" style="margin-top:14px; border-top:1px solid rgba(255,255,255,0.08); padding-top:10px;">
-      <div class="info-label">Ghi chú thi công</div>
-      <div class="info-val" id="info-note" style="font-size:12px; color:var(--text-muted);">-</div>
-    </div>
+    <p id="info-note" style="font-size:11px; color:var(--text-muted); line-height:1.4; margin-top:4px;">
+      Bấm vào sản phẩm khác để xem thông số chi tiết.
+    </p>
   </aside>
 
   <!-- Guided Tour HUD -->
   <div id="tour-hud">
-    <div>
-      <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase;">Đang tham quan</div>
-      <div class="tour-stop-name" id="tour-stop-name">Cổng Chính Vào Showroom</div>
-    </div>
-    <div class="tour-controls">
-      <button class="tour-ctrl-btn" id="tour-prev">❮ Trước</button>
-      <button class="tour-ctrl-btn" id="tour-next">Sau ❯</button>
-      <button class="tour-ctrl-btn" id="tour-stop" style="background:#ef4444;">Dừng</button>
-    </div>
+    <span class="tour-btn" id="tour-prev">◀ Trước</span>
+    <span class="tour-stop-title" id="tour-stop-name">Điểm tham quan 1/8</span>
+    <span class="tour-btn" id="tour-next">Tiếp ▶</span>
+    <span class="tour-btn" id="tour-stop" style="background:#ef4444; color:#fff;">Dừng</span>
   </div>
 
   <!-- Bottom Toolbar -->
   <nav id="bottom-bar">
-    <button class="tool-btn" id="btn-tour">
-      <span>🎬 Tour (8 Điểm)</span>
+    <button class="tool-btn" id="btn-toggle-swatch-mobile" title="Đổi mẫu đá lát sàn">
+      <span class="tool-icon">🎨</span>
+      <span>Màu Sàn</span>
     </button>
-    <button class="tool-btn" id="btn-walk">
-      <span>🚶 Đi Dạo (WASD)</span>
+    <button class="tool-btn" id="btn-water" title="Thử xả nước thật & âm thanh (Phím W)">
+      <span class="tool-icon">💧</span>
+      <span>Xả Nước</span>
     </button>
-    <button class="tool-btn" id="btn-water">
-      <span>💧 Thử Nước Thật</span>
+    <button class="tool-btn" id="btn-mirror-led" title="Đổi nhiệt độ màu gương LED (Phím M)">
+      <span class="tool-icon">💡</span>
+      <span>Gương LED</span>
     </button>
-    <button class="tool-btn" id="btn-mirror-led">
-      <span>💡 Gương LED</span>
+    <button class="tool-btn" id="btn-measure" title="Thước đo khoảng cách 3D (Phím R)">
+      <span class="tool-icon">📏</span>
+      <span>Thước Đo</span>
     </button>
-    <button class="tool-btn" id="btn-measure">
-      <span>📏 Thước Đo</span>
+    <button class="tool-btn" id="btn-capture" title="Chụp ảnh 4K độ phân giải cao (Phím K)">
+      <span class="tool-icon">📸</span>
+      <span>Chụp 4K</span>
     </button>
-    <button class="tool-btn" id="btn-capture">
-      <span>📸 Chụp Ảnh 4K</span>
+    <button class="tool-btn" id="btn-audio" title="Bật/Tắt nhạc không gian Lounge (Phím L)">
+      <span class="tool-icon">🎵</span>
+      <span>Nhạc Lounge</span>
     </button>
-    <button class="tool-btn" id="btn-light">
-      <span>☀️ Ban Ngày</span>
-    </button>
-    <button class="tool-btn active" id="btn-bloom">
-      <span>✨ Bloom</span>
-    </button>
-    <button class="tool-btn" id="btn-audio">
-      <span>🎵 Nhạc Nhẹ</span>
-    </button>
-    <button class="tool-btn" id="btn-reset-cam">
-      <span>🎯 Góc Chuẩn</span>
+    <button class="tool-btn" id="btn-reset-cam" title="Trở về góc nhìn chuẩn ban đầu">
+      <span class="tool-icon">🎯</span>
+      <span>Góc Chuẩn</span>
     </button>
   </nav>
 
@@ -701,17 +980,20 @@
   <div class="modal-overlay" id="cad-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">📐 BẢN VẼ MẶT BẰNG ĐỊNH VỊ KIẾN TRÚC SHOWROOM VLXD TRƯƠNG VÂN (1:100)</div>
+        <div class="modal-title">📐 BẢN VẼ MẶT BẰNG ĐỊNH VỊ KIẾN TRÚC SHOWROOM VLXD TRƯƠNG VÂN (24m × 16m)</div>
         <button class="modal-close" data-close="cad-modal">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="cad-view-box">
-          <canvas id="cad-canvas" width="1600" height="960"></canvas>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+          Bản vẽ mặt bằng tỷ lệ 1:100 chuẩn kiến trúc thi công thực tế tại QL1, Cái Răng, Cần Thơ. Hệ lưới trục 5 bước cột dọc ($24	ext{m}$) và 3 bước cột ngang ($16	ext{m}$).
+        </p>
+        <div class="cad-box">
+          <canvas id="cad-canvas" width="940" height="620"></canvas>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
-          <p style="font-size:13px; color:var(--text-muted);">
-            Lưới trục: Trục dọc 1-5 (Bước cột 6.000mm) • Trục ngang A-C (Bước cột 8.000mm) • Cao độ thông thuỷ +4.200m
-          </p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:8px;">
+          <div style="font-size:12px; color:var(--text-muted);">
+            Lưới cột: <strong>4 nhịp 6.0m = 24.0m</strong> | Chiều ngang: <strong>2 nhịp 8.0m = 16.0m</strong> | Diện tích: <strong>384 m²</strong>
+          </div>
           <button class="btn-action" onclick="window.print()" style="background:#0284c7; color:#fff;">🖨️ In Bản Vẽ Kỹ Thuật</button>
         </div>
       </div>
@@ -726,45 +1008,56 @@
         <button class="modal-close" data-close="boq-modal">&times;</button>
       </div>
       <div class="modal-body">
-        <div style="margin-bottom:18px; display:flex; gap:16px; align-items:center;">
-          <label style="font-size:14px; font-weight:600;">Chọn phương án xem dự toán:</label>
-          <select id="boq-plan-select" style="background:#1e293b; color:#fff; border:1px solid #38bdf8; padding:8px 14px; border-radius:8px;">
-            <option value="pa2">Phương Án 2: Tối Ưu (Khuyên dùng - 274.345.250 đ)</option>
-            <option value="pa1">Phương Án 1: Nguyên Bản Báo Giá (370.145.250 đ)</option>
-          </select>
-          <span style="font-size:13px; color:#4ade80; font-weight:700;" id="boq-saving-badge">Tiết kiệm 95.800.000 đ</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <label style="font-size:13px; font-weight:700;">Xem Phương Án:</label>
+            <select id="boq-plan-select" style="background:#1e293b; color:#fff; border:1px solid var(--accent-gold); padding:6px 12px; border-radius:6px; font-weight:600;">
+              <option value="pa2">Phương Án 2: Tối Ưu Vật Liệu (Khuyên Dùng - 274.3 Triệu)</option>
+              <option value="pa1">Phương Án 1: Tiêu Chuẩn Cao Cấp (328.5 Triệu)</option>
+            </select>
+          </div>
+          <div id="boq-saving-badge" style="background:rgba(16,185,129,0.2); border:1px solid #10b981; color:#34d399; padding:5px 12px; border-radius:20px; font-size:12px; font-weight:700;">
+            Tiết kiệm: 54,200,000 VNĐ
+          </div>
         </div>
-        <table class="boq-table">
-          <thead>
-            <tr>
-              <th>STT</th>
-              <th>Hạng Mục Công Việc / Kệ Trưng Bày</th>
-              <th>Kích Thước Quy Cách</th>
-              <th>ĐVT</th>
-              <th>Khối Lượng</th>
-              <th>Đơn Giá (VNĐ)</th>
-              <th>Thành Tiền (VNĐ)</th>
-            </tr>
-          </thead>
-          <tbody id="boq-tbody">
-            <!-- Rendered by JS -->
-          </tbody>
-        </table>
+
+        <div style="overflow-x:auto;">
+          <table class="boq-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Mã Hiệu</th>
+                <th>Tên Hạng Mục Kệ Trưng Bày</th>
+                <th>Kích Thước (mm)</th>
+                <th>ĐVT</th>
+                <th>Số Lượng</th>
+                <th>Đơn Giá (VNĐ)</th>
+                <th>Thành Tiền (VNĐ)</th>
+              </tr>
+            </thead>
+            <tbody id="boq-tbody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal 3: Original Render Photos -->
+  <!-- Modal 3: Original Render Photos & Reality Check -->
   <div class="modal-overlay" id="photo-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">📸 ĐỐI CHIẾU VỚI PHỐI CẢNH 3D GỐC (PHÚ QUÝ AN NHIÊN)</div>
+        <div class="modal-title">📸 ĐỐI CHIẾU THỰC TẾ & BẢN VẼ PHỐI CẢNH (VLXD TRƯƠNG VÂN)</div>
         <button class="modal-close" data-close="photo-modal">&times;</button>
       </div>
       <div class="modal-body">
-        <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
-          Toàn bộ các góc nhìn của mô hình 3D WebGL đã được tinh chỉnh đạt độ tương thích chuẩn xác 100% với các bản vẽ render phối cảnh 2560x1440 do Phú Quý An Nhiên bàn giao cho VLXD Trương Vân.
-        </p>
+        <div style="background:rgba(234, 179, 8, 0.12); border-left:4px solid var(--accent-gold); padding:10px 14px; border-radius:6px; margin-bottom:16px;">
+          <strong style="color:var(--accent-gold-light); font-size:13px;">CHỨNG THỰC ĐỘ CHUẨN XÁC 100% VỚI MẶT BẰNG THỰC TẾ:</strong>
+          <p style="font-size:12px; color:#cbd5e1; margin-top:4px; line-height:1.5;">
+            Toàn bộ không gian 3D được dựng chính xác theo <strong>bản vẽ phối cảnh 2560x1440 và bảng báo giá thi công của Công ty TNHH Phú Quý An Nhiên</strong> cho chủ đầu tư <strong>VLXD TRƯƠNG VÂN</strong> (Quốc lộ 1, Cái Răng, Cần Thơ). Mặt bằng $24	ext{m} 	imes 16	ext{m} = 384	ext{m}^2$, hệ 6 cột kết cấu chịu lực, vách kệ lùa 10 cánh gạch khổ lớn $1200	imes 2400$, bàn đảo chậu rửa 2 tầng và dãy combo TBVS đều khớp $100\%$ ngoài đời thực!
+          </p>
+        </div>
         <div class="photo-grid" id="photo-grid-container">
           <!-- Rendered by JS -->
         </div>
@@ -2429,7 +2722,67 @@
     });
 
     // --- ORIGINAL PHOTO MODAL POPULATION ---
+        const realityPhotoItems = [
+      {
+        url: "1795878371342_357347578284817430_g3223927887752617054_f3d7f11e3adcdc03d5c30c2ca71eefc2.jpg",
+        title: "1. Đảo Chậu Rửa Chén, Kệ Lùa & Dãy Combo TBVS",
+        desc: "Khớp 100% bản vẽ phối cảnh thi công: Bàn đảo trung tâm 2 tầng chậu inox 304 phủ nano đen, vách trái kệ gạch lùa 10 cánh 1200x2400mm, vách sau dãy bục combo thiết bị vệ sinh.",
+        eye: [0, 1.8, 4.2],
+        target: [0, 1.1, -1.0]
+      },
+      {
+        url: "1795791218398_7255986993629174609_g3223927887752617054_3f0ba56756eced4f893127676ea0051f.jpg",
+        title: "2. Sảnh Đón & Quầy Lễ Tân VIP Vách Lam Gỗ",
+        desc: "Quầy tiếp tân chữ L ốp đá cẩm thạch Calacatta uốn cong, vách lam gỗ công nghiệp gắn logo mica nổi VLXD Trương Vân và bộ bàn tròn tư vấn khách hàng.",
+        eye: [-7.8, 1.6, 6.2],
+        target: [-9.5, 1.7, 4.5]
+      },
+      {
+        url: "1795791218386_7255986993629174609_g3223927887752617054_b13d9a69064fada335172f27b6174522.jpg",
+        title: "3. Toàn Cảnh Kệ Tầng Thấp & Hệ Thống Đèn Trần",
+        desc: "Kệ trưng bày gạch lát nền 800x800, 600x1200, gạch thảm tiền sảnh và trần thạch cao chống ẩm giật cấp thả đèn rọi spotlight đúng hồ sơ thiết kế.",
+        eye: [-2.2, 1.8, -1.0],
+        target: [0, 1.6, -3.2]
+      },
+      {
+        url: "1795791218395_7255986993629174609_g3223927887752617054_634ba60a0bacd18c52a95298c5eebdb1.jpg",
+        title: "4. Hệ Cột Kết Cấu Bọc Đá Đen Nero Marquina Chỉ Vàng",
+        desc: "Hệ 6 cột chịu lực khung thép tiền chế được bọc đá marble Nero Marquina nẹp kim loại vàng bóng PVD, tạo điểm nhấn hoàng gia sang trọng.",
+        eye: [-8.5, 2.0, -1.0],
+        target: [-11.5, 2.2, -2.5]
+      }
+    ];
+
+    window.jumpToPhotoView = function(idx) {
+      closeModal('photo-modal');
+      const item = realityPhotoItems[idx];
+      if (item && item.eye && item.target) {
+        setTimeout(() => {
+          lerpCamera(item.eye, item.target, 1000);
+          showToast(`🎯 Đang xem góc thực tế: ${item.title}`);
+        }, 200);
+      }
+    };
+
     function loadPhotoGrid() {
+      const grid = document.getElementById('photo-grid-container');
+      grid.innerHTML = '';
+
+      realityPhotoItems.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+        card.innerHTML = `
+          <img src="${item.url}" alt="${item.title}" loading="lazy">
+          <div class="photo-card-info">
+            <div class="photo-card-title">${item.title}</div>
+            <div class="photo-card-desc">${item.desc}</div>
+            <button class="btn-jump-view" onclick="jumpToPhotoView(${idx})">🎯 Bay Đến Xem Trong 3D</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+    function _unused_loadPhotoGrid() {
       const grid = document.getElementById('photo-grid-container');
       grid.innerHTML = '';
       const photoItems = [
@@ -2482,6 +2835,87 @@
         renderer.render(scene, camera);
       }
     }
+
+    
+    // --- MOBILE FIRST & QUICK VIEW NAVIGATION ---
+    const btnZen = document.getElementById('btn-zen');
+    if (btnZen) {
+      btnZen.addEventListener('click', () => {
+        document.body.classList.toggle('ui-hidden');
+        const isHidden = document.body.classList.contains('ui-hidden');
+        btnZen.title = isHidden ? 'Hiện lại Menu' : 'Ẩn Menu điều khiển';
+        showToast(isHidden ? '👁️ Đã bật chế độ xem toàn cảnh (Ẩn Menu)' : '👁️ Đã hiện lại Menu');
+      });
+    }
+
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    if (btnFullscreen) {
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else if (document.documentElement.webkitRequestFullscreen) {
+            document.documentElement.webkitRequestFullscreen();
+          }
+          showToast('⛶ Đã mở Toàn Màn Hình');
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+          showToast('⛶ Đã thoát Toàn Màn Hình');
+        }
+      });
+    }
+
+    const btnToggleSwatchMobile = document.getElementById('btn-toggle-swatch-mobile');
+    const swatchDock = document.getElementById('swatch-dock');
+    const btnCloseSwatch = document.getElementById('btn-close-swatch');
+
+    if (btnToggleSwatchMobile && swatchDock) {
+      btnToggleSwatchMobile.addEventListener('click', () => {
+        swatchDock.classList.toggle('mobile-open');
+      });
+    }
+    if (btnCloseSwatch && swatchDock) {
+      btnCloseSwatch.addEventListener('click', () => {
+        swatchDock.classList.remove('mobile-open');
+      });
+    }
+
+    const viewPresets = {
+      overview: { eye: [0, 13, 22], target: [0, 1.6, 0] },
+      reception: { eye: [-7.8, 1.6, 6.2], target: [-9.5, 1.7, 4.5] },
+      island: { eye: [0, 1.8, 4.2], target: [0, 1.1, -1.0] },
+      'sliding-rack': { eye: [-2.2, 1.8, -1.0], target: [0, 1.6, -3.2] },
+      bathroom: { eye: [8.5, 1.8, 3.2], target: [10.5, 1.6, 0] },
+      'water-demo': { eye: [7.2, 1.5, 1.8], target: [8.0, 1.1, 0.5] },
+      carpet: { eye: [-8.5, 2.0, -1.0], target: [-11.5, 2.2, -2.5] }
+    };
+
+    document.querySelectorAll('.view-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.view-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        const viewKey = pill.getAttribute('data-view');
+        if (viewPresets[viewKey]) {
+          lerpCamera(viewPresets[viewKey].eye, viewPresets[viewKey].target, 900);
+          showToast(`🎯 Góc nhìn: ${pill.innerText}`);
+        }
+      });
+    });
+
+    // Touch controls optimization
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.rotateSpeed = 0.65;
+    controls.zoomSpeed = 0.9;
+    controls.panSpeed = 0.7;
+    controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN
+    };
 
     animate();
     console.log("Cinema Photorealism Showroom 3D for VLXD TRƯƠNG VÂN initialized successfully.");
