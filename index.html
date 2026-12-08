@@ -511,7 +511,7 @@
       -webkit-backdrop-filter: blur(8px);
     }
 
-    .modal-overlay.open { display: flex; }
+    .modal-overlay.open, .modal-overlay.active { display: flex; }
 
     .modal-card {
       background: #0f172a;
@@ -878,7 +878,91 @@
         padding: 6px 8px;
       }
     }
-</style>
+
+    /* Master Plan Modal Styles */
+    .plan-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .plan-stat-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(234, 179, 8, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .plan-stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .plan-stat-value { font-size: 15px; font-weight: 800; color: var(--accent-gold-light); margin-top: 3px; }
+    .plan-phase-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .plan-phase {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .plan-phase-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .plan-phase-title { font-size: 13px; font-weight: 800; color: #fff; }
+    .plan-phase-days {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(234, 179, 8, 0.18);
+      color: var(--accent-gold-light);
+      padding: 2px 9px;
+      border-radius: 12px;
+      border: 1px solid rgba(234, 179, 8, 0.4);
+    }
+    .plan-phase ul { margin-left: 18px; font-size: 12px; color: #cbd5e1; line-height: 1.55; }
+    .qc-box {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .qc-progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0 12px;
+    }
+    .qc-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #eab308);
+      transition: width 0.25s ease;
+    }
+    .qc-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 6px;
+      border-bottom: 1px dashed rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .qc-item:last-child { border-bottom: none; }
+    .qc-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #10b981;
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .qc-item.done span { text-decoration: line-through; color: #94a3b8; }
+
+  </style>
 
   <!-- Offline JS Libraries from libs/ -->
   <script src="libs/three.min.js"></script>
@@ -913,6 +997,9 @@
     <div class="top-actions">
       <button class="btn-action" id="btn-toggle-plan" title="Chuyển đổi Phương Án Thi Công">
         <span>🔄</span> <strong id="plan-label" style="color:var(--accent-gold-light)">PA2 (274.3M)</strong>
+      </button>
+      <button class="btn-action" id="btn-open-plan" title="Xem Kế Hoạch Thiết Kế & Thi Công 25 Ngày">
+        <span>📋</span> <span class="btn-text">Kế Hoạch 25 Ngày</span>
       </button>
       <button class="btn-action" id="btn-open-cad" title="Xem Bản Vẽ Mặt Bằng Kỹ Thuật 2D">
         <span>📐</span> <span class="btn-text">Mặt Bằng CAD</span>
@@ -1057,6 +1144,125 @@
       <span>Góc Chuẩn</span>
     </button>
   </nav>
+
+  
+  <!-- Modal 4: Master Plan & Interactive QC Checklist -->
+  <div class="modal-overlay" id="plan-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📋 KẾ HOẠCH TỔNG THỂ THIẾT KẾ & THI CÔNG SHOWROOM VLXD TRƯƠNG VÂN</div>
+        <button class="modal-close" data-close="plan-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="plan-stats-grid">
+          <div class="plan-stat-card">
+            <div class="plan-stat-label">Quy Mô Mặt Bằng</div>
+            <div class="plan-stat-value">24m × 16m = 384 m²</div>
+          </div>
+          <div class="plan-stat-card">
+            <div class="plan-stat-label">Tổng Tiến Độ Chuẩn</div>
+            <div class="plan-stat-value">6 Giai Đoạn (25 Ngày)</div>
+          </div>
+          <div class="plan-stat-card">
+            <div class="plan-stat-label">Phương Án Khuyên Dùng</div>
+            <div class="plan-stat-value">PA2: 274.3M (Tiết kiệm 54.2M)</div>
+          </div>
+          <div class="plan-stat-card">
+            <div class="plan-stat-label">Công Suất Chiếu Sáng</div>
+            <div class="plan-stat-value">2.31 kW LED (CRI &gt; 90)</div>
+          </div>
+        </div>
+
+        <div class="plan-phase-list">
+          <div class="plan-phase">
+            <div class="plan-phase-head">
+              <span class="plan-phase-title">Giai Đoạn 1: Khảo Sát Hiện Trạng & Chốt Nhiệm Vụ Thiết Kế</span>
+              <span class="plan-phase-days">Ngày 1 – 2</span>
+            </div>
+            <ul>
+              <li>Đo đạc mặt bằng nhà tiền chế QL1, Cái Răng; định vị chính xác 6 cột chịu lực, cao độ nền & nguồn điện 3 pha.</li>
+              <li>Chốt danh mục mã gạch (800×800, 600×1200, gạch thảm), số lượng combo TBVS & chậu rửa chén trưng bày.</li>
+            </ul>
+          </div>
+
+          <div class="plan-phase">
+            <div class="plan-phase-head">
+              <span class="plan-phase-title">Giai Đoạn 2: Thiết Kế Mặt Bằng 2D & Phối Cảnh 3D Tương Tác</span>
+              <span class="plan-phase-days">Ngày 3 – 6</span>
+            </div>
+            <ul>
+              <li>Phân khu 6 vùng chức năng, hành lang chính ≥ 2.2m; kiểm duyệt tầm nhìn trục chính từ cổng kính 4.2m.</li>
+              <li>Duyệt vật liệu chủ đạo: Sàn Calacatta Gold, 6 cột Nero Marquina nẹp vàng PVD, quầy lễ tân lam gỗ.</li>
+            </ul>
+          </div>
+
+          <div class="plan-phase">
+            <div class="plan-phase-head">
+              <span class="plan-phase-title">Giai Đoạn 3: Hồ Sơ Kỹ Thuật Cơ Khí, MEP & Chốt Dự Toán BOQ</span>
+              <span class="plan-phase-days">Ngày 7 – 9</span>
+            </div>
+            <ul>
+              <li>Xuất bản vẽ gia công khung sắt kẽm, ray trượt chịu tải 150kg/cụm, tôn đột lỗ CNC 9 zem & sơ đồ điện 6 lộ CB.</li>
+              <li>Thiết kế hệ thống xả nước thật tuần hoàn khép kín (thùng 40L + bơm chìm 24V an toàn, không đục nền).</li>
+            </ul>
+          </div>
+
+          <div class="plan-phase">
+            <div class="plan-phase-head">
+              <span class="plan-phase-title">Giai Đoạn 4: Gia Công Module Tại Xưởng & Hoàn Thiện Mặt Bằng Song Song</span>
+              <span class="plan-phase-days">Ngày 10 – 16</span>
+            </div>
+            <ul>
+              <li><strong>Xưởng:</strong> Cắt hàn CNC khung kệ 2 tầng, kệ lùa 6 ray, kệ lá kiếng xoay 180°, sơn tĩnh điện 200°C & test tải ray.</li>
+              <li><strong>Công trường:</strong> Dán cách nhiệt mái tôn PE-OPP 20mm, đóng trần thạch cao chống ẩm, lát sàn & ốp 6 cột đá đen.</li>
+            </ul>
+          </div>
+
+          <div class="plan-phase">
+            <div class="plan-phase-head">
+              <span class="plan-phase-title">Giai Đoạn 5: Vận Chuyển, Lắp Dựng Kệ & Hệ Thống Chiếu Sáng</span>
+              <span class="plan-phase-days">Ngày 17 – 22</span>
+            </div>
+            <ul>
+              <li>Bắn laser lấy dấu tim trục, cấy tắc-kê đạn cố định khung kệ, ốp tấm Alu 3mm, lắp quầy lễ tân & chữ nổi LED VLXD Trương Vân.</li>
+              <li>Đấu nối tủ điện 6 lộ Panasonic, lắp dàn đèn rọi ray 36° (4000K–6500K khu gạch, 3000K khu TBVS).</li>
+            </ul>
+          </div>
+
+          <div class="plan-phase">
+            <div class="plan-phase-head">
+              <span class="plan-phase-title">Giai Đoạn 6: Cài Đặt Mẫu Sản Phẩm, Nghiệm Thu QC & Khai Trương</span>
+              <span class="plan-phase-days">Ngày 23 – 25</span>
+            </div>
+            <ul>
+              <li>Gài gạch mẫu, treo gạch thảm bằng bass đệm cao su EPDM, lắp 5 combo TBVS & chạy thử bơm tuần hoàn 2 giờ.</li>
+              <li>Gắn tem giá QR, vệ sinh công nghiệp toàn bộ showroom, ký nghiệm thu & kích hoạt bảo hành 24 tháng.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="qc-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:#34d399; font-size:13px;">✅ CHECKLIST NGHIỆM THU KỸ THUẬT (TỰ ĐỘNG LƯU TIẾN ĐỘ)</strong>
+            <span id="qc-progress-text" style="font-size:12px; font-weight:700; color:var(--accent-gold-light);">0/6 hoàn thành (0%)</span>
+          </div>
+          <div class="qc-progress-wrap"><div class="qc-progress-bar" id="qc-progress-bar"></div></div>
+          <div id="qc-checklist-items">
+            <label class="qc-item"><input type="checkbox" data-qc="qc1"><span>Đã kiểm tra độ dày ray treo 40×80×1.2mm và con lăn bi PU chịu tải 150kg/cụm, trượt êm không rít.</span></label>
+            <label class="qc-item"><input type="checkbox" data-qc="qc2"><span>Đã thi công xốp cách nhiệt mái tôn PE-OPP 20mm trước khi đóng trần thạch cao chống ẩm.</span></label>
+            <label class="qc-item"><input type="checkbox" data-qc="qc3"><span>Đã kiểm tra 6 CB lộ đèn bật/tắt đúng khu vực, có tiếp địa an toàn & nguồn LED/bơm 24V cách ly ẩm.</span></label>
+            <label class="qc-item"><input type="checkbox" data-qc="qc4"><span>Đã chạy thử hệ thống xả nước thật tuần hoàn (Wet Demo) liên tục 2 giờ, không rò rỉ nước.</span></label>
+            <label class="qc-item"><input type="checkbox" data-qc="qc5"><span>Ánh sáng đạt chuẩn CRI &gt; 90, không sai lệch màu gạch và không chiếu chói mắt khách.</span></label>
+            <label class="qc-item"><input type="checkbox" data-qc="qc6"><span>Biển hiệu VLXD TRƯƠNG VÂN, nẹp chỉ vàng cột đá và toàn bộ bề mặt kệ sạch đẹp, không trầy xước.</span></label>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn-action" id="btn-qc-reset" style="font-size:11px;">🔄 Đặt Lại Checklist</button>
+            <button class="btn-action" onclick="window.print()" style="background:#0284c7; color:#fff; font-size:11px;">🖨️ In Kế Hoạch</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Mobile Virtual D-Pad for Walk Mode (Di Chuyển) -->
   <div id="mobile-dpad">
@@ -2903,6 +3109,54 @@
         renderer.render(scene, camera);
       }
     }
+
+    
+    // --- MASTER PLAN MODAL & INTERACTIVE QC CHECKLIST ---
+    const btnOpenPlan = document.getElementById('btn-open-plan');
+    if (btnOpenPlan) {
+      btnOpenPlan.addEventListener('click', () => {
+        openModal('plan-modal');
+      });
+    }
+
+    function updateQCProgress() {
+      const boxes = document.querySelectorAll('#qc-checklist-items input[type="checkbox"]');
+      if (!boxes.length) return;
+      let checkedCount = 0;
+      const saved = {};
+      boxes.forEach(cb => {
+        const key = cb.getAttribute('data-qc');
+        saved[key] = cb.checked;
+        if (cb.checked) checkedCount++;
+        if (cb.parentElement) cb.parentElement.classList.toggle('done', cb.checked);
+      });
+      const pct = Math.round((checkedCount / boxes.length) * 100);
+      const bar = document.getElementById('qc-progress-bar');
+      const txt = document.getElementById('qc-progress-text');
+      if (bar) bar.style.width = pct + '%';
+      if (txt) txt.textContent = `${checkedCount}/${boxes.length} hoàn thành (${pct}%)`;
+      try { localStorage.setItem('truongvan_qc_v1', JSON.stringify(saved)); } catch (e) {}
+    }
+
+    (function initQCChecklist() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('truongvan_qc_v1') || '{}'); } catch (e) {}
+      const boxes = document.querySelectorAll('#qc-checklist-items input[type="checkbox"]');
+      boxes.forEach(cb => {
+        const key = cb.getAttribute('data-qc');
+        if (saved[key]) cb.checked = true;
+        cb.addEventListener('change', updateQCProgress);
+      });
+      const btnResetQC = document.getElementById('btn-qc-reset');
+      if (btnResetQC) {
+        btnResetQC.addEventListener('click', () => {
+          boxes.forEach(cb => { cb.checked = false; });
+          updateQCProgress();
+          showToast('🔄 Đã đặt lại Checklist nghiệm thu.');
+        });
+      }
+      updateQCProgress();
+    })();
 
     animate();
     console.log("Cinema Photorealism Showroom 3D for VLXD TRƯƠNG VÂN initialized successfully.");
