@@ -2,7 +2,7 @@
 ## DỰ ÁN: SHOWROOM VLXD & THIẾT BỊ VỆ SINH TRƯƠNG VÂN
 
 > **Chủ đầu tư:** CÔNG TY TNHH VLXD TRƯƠNG VÂN (Đại diện: Chị Mai)  
-> **Địa điểm:** Quốc lộ 1, P. Cái Răng, TP. Cần Thơ  
+> **Địa điểm:** Quốc lộ 1A, H. Cái Nước, Tỉnh Cà Mau  
 > **Quy mô:** $24.0\text{ m} \times 16.0\text{ m} = 384\text{ m}^2$ | Chiều cao thông thủy: $4.2\text{ m}$  
 > **Mô hình 3D trực tuyến:** [https://tnpthinh.github.io/showroom-truongvan-3d/](https://tnpthinh.github.io/showroom-truongvan-3d/)  
 > **Hồ sơ kỹ thuật liên quan:** [ban_thiet_ke_va_mat_bang_ky_thuat_showroom.md](file:///C:/Users/PC/.gemini/antigravity/brain/cadc10e5-0703-4570-8a56-b120fce23183/ban_thiet_ke_va_mat_bang_ky_thuat_showroom.md) | [ho_so_thiet_ke_showroom_truong_van.md](file:///C:/Users/PC/.gemini/antigravity/brain/cadc10e5-0703-4570-8a56-b120fce23183/ho_so_thiet_ke_showroom_truong_van.md)
@@ -26,7 +26,7 @@ Không gian $384\text{ m}^2$ được chia thành **6 phân khu chiến lược*
 
 ```mermaid
 flowchart LR
-    Z0["Cổng Kính Chính 4.2m<br/>(Mặt tiền QL1)"] --> Z1["Khu 1: Sảnh Đón & Quầy Lễ Tân VIP<br/>(Vách lam gỗ + Bàn tư vấn)"]
+    Z0["Cổng Kính Chính 4.2m<br/>(Mặt tiền QL1A)"] --> Z1["Khu 1: Sảnh Đón & Quầy Lễ Tân VIP<br/>(Vách lam gỗ + Bàn tư vấn)"]
     Z1 --> Z2["Khu 2: Đảo Chậu Rửa & Bục Bồn Cầu<br/>(Trung tâm thu hút thị giác)"]
     Z2 --> Z3["Khu 3: Vách Trái — Kệ Tôn CNC 17m<br/>(Gạch thảm & gạch điểm)"]
     Z2 --> Z4["Khu 4: Lõi Giữa — Kệ Lùa 6 Ray & Kệ Lá<br/>(Gạch khổ lớn 800x800, 600x1200)"]
@@ -47,7 +47,7 @@ flowchart LR
 
 ### Giai Đoạn 1: Khảo Sát Hiện Trạng & Lập Nhiệm Vụ Thiết Kế (Ngày 1 – 2)
 - [ ] Đo đạc thực tế hiện trạng nhà tiền chế ($24\text{ m} \times 16\text{ m}$), kiểm tra cao độ nền bê tông, vị trí chính xác 6 cột thép chịu lực và hệ vì kèo mái tôn.
-- [ ] Xác định nguồn điện 3 pha hiện hữu, điểm cấp/thoát nước gần nhất và hướng nắng chiếu vào mặt tiền Quốc lộ 1 để xử lý chống chói.
+- [ ] Xác định nguồn điện 3 pha hiện hữu, điểm cấp/thoát nước gần nhất và hướng nắng chiếu vào mặt tiền Quốc lộ 1A để xử lý chống chói.
 - [ ] Chốt danh mục sản phẩm trưng bày với Chủ đầu tư (số lượng mẫu gạch $800 \times 800$, $600 \times 1200$, gạch thảm, số lượng combo TBVS, mẫu chậu rửa chén).
 - **Đầu ra:** Bản vẽ hiện trạng 2D + Bảng nhiệm vụ thiết kế (Design Brief) đã ký duyệt.
 
@@ -70,14 +70,14 @@ flowchart LR
 - [ ] **Tại xưởng cơ khí (Phú Quý An Nhiên):**
   - Cắt laser, hàn khung sắt mạ kẽm các cụm kệ 2 tầng, kệ lùa 6 ray, kệ lá kiếng xoay $180^\circ$, kệ chậu rửa chén di động.
   - Xử lý photphat hóa, sơn tĩnh điện màu xám bóng/đen mờ ở $200^\circ\text{C}$ và kiểm thử tải trọng ray trượt.
-- [ ] **Tại mặt bằng Cần Thơ (song song):**
+- [ ] **Tại mặt bằng Cà Mau (song song):**
   - Thi công lớp xốp cách nhiệt PE-OPP $20\text{ mm}$ dưới mái tôn và lắp trần thạch cao chống ẩm Vĩnh Tường.
   - Lát hoàn thiện sàn gạch Calacatta Gold bóng kiếng, xử lý ron mảnh đồng màu.
   - Bọc ốp 6 cột kết cấu bằng vân đá đen Nero Marquina + nẹp inox mạ vàng PVD 4 cạnh.
 - **Đầu ra:** Mặt bằng sạch sẽ sẵn sàng lắp đặt + 100% khung kệ hoàn thiện tại xưởng.
 
 ### Giai Đoạn 5: Vận Chuyển, Lắp Đặt Kệ & Hệ Thống Đèn Điện (Ngày 17 – 22)
-- [ ] Vận chuyển khung kệ, ván MDF chống ẩm 17ly, tấm Alu Alcorest 3mm về công trình tại Quốc lộ 1, Cái Răng.
+- [ ] Vận chuyển khung kệ, ván MDF chống ẩm 17ly, tấm Alu Alcorest 3mm về công trình tại Quốc lộ 1, Cái Nước.
 - [ ] Bắn laser lấy dấu tim trục, khoan cấy tắc-kê đạn sắt cố định chân kệ và hệ giằng liên kết khung thép.
 - [ ] Ốp tấm Alu nền kệ, lắp vách lam sóng gỗ + mặt đá Calacatta quầy lễ tân, gắn bộ chữ mica nổi có LED **VLXD TRƯƠNG VÂN**.
 - [ ] Kéo dây nguồn Cadivi, đấu nối tủ điện 6 lộ Panasonic, lắp toàn bộ đèn rọi ray spotlight $36^\circ$, đèn trán kệ và dải LED hắt gương/cabin TBVS.

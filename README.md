@@ -1,7 +1,7 @@
 # Showroom VLXD & Thiết Bị Vệ Sinh Trương Vân - Mô Hình 3D Siêu Chân Thực
 
 > **Chủ đầu tư:** CÔNG TY TNHH VLXD TRƯƠNG VÂN (Đại diện: Chị Mai)  
-> **Địa điểm:** Quốc lộ 1, P. Cái Răng, TP. Cần Thơ  
+> **Địa điểm:** Quốc lộ 1A, H. Cái Nước, Tỉnh Cà Mau  
 > **Quy mô mặt bằng:** .0\text{ m} \times 16.0\text{ m} = 384\text{ m}^2$ (Chiều cao thông thuỷ .2\text{ m}$)  
 > **Đơn vị thiết kế & thi công:** Công ty TNHH Phú Quý An Nhiên  
 > **Trang Web Trực Tuyến (GitHub Pages):** [https://tnpthinh.github.io/showroom-truongvan-3d/](https://tnpthinh.github.io/showroom-truongvan-3d/)
